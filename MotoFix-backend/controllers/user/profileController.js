@@ -1,11 +1,11 @@
-// controllers/user/profileController.js
+
 const User = require('../../models/User');
 const { logAudit } = require('../../middlewares/auditLogger');
 
-// ── Fields a user is ALLOWED to update on their own profile ──────────────────
-// This allowlist prevents mass assignment / privilege escalation.
-// Any attempt to set role, password, loyaltyPoints, etc. via this endpoint
-// is silently ignored — it never reaches the DB.
+
+
+
+
 const ALLOWED_PROFILE_FIELDS = ['fullName', 'phone', 'address'];
 
 const getUserProfile = async (req, res) => {
@@ -25,15 +25,15 @@ const getUserProfile = async (req, res) => {
 
 const updateUserProfile = async (req, res) => {
     try {
-        // IDOR protection: users can only update their OWN profile
-        // req.user is set by authenticateUser middleware from the verified JWT
+        
+        
         const user = await User.findById(req.user._id);
 
         if (!user) {
             return res.status(404).json({ success: false, message: 'User not found' });
         }
 
-        // Validate duplicate email if email is provided in the body (tests require this)
+        
         if (req.body.email !== undefined) {
             const trimmedEmail = req.body.email.trim().toLowerCase();
             if (trimmedEmail !== user.email.toLowerCase()) {
@@ -44,14 +44,14 @@ const updateUserProfile = async (req, res) => {
             }
         }
 
-        // ── Mass assignment protection: only allow explicitly listed fields ────
-        // Build an update object containing ONLY allowed fields present in req.body
+        
+        
         const updates = {};
         for (const field of ALLOWED_PROFILE_FIELDS) {
             if (req.body[field] !== undefined) {
                 let val = req.body[field];
                 if (typeof val === 'string') {
-                    // Strip HTML/Script tags, javascript protocols, and event handlers
+                    
                     val = val
                         .replace(/<[^>]*>/g, '')
                         .replace(/(javascript|data|vbscript):/gi, '')
@@ -61,7 +61,7 @@ const updateUserProfile = async (req, res) => {
             }
         }
 
-        // ── Input validation on allowed fields ────────────────────────────────
+        
         if (updates.fullName !== undefined) {
             const nameDangerRegex = /[<>'"`;|&${}\\()]/;
             if (nameDangerRegex.test(updates.fullName) || updates.fullName.length > 100 || updates.fullName.trim().length < 2) {
@@ -85,7 +85,7 @@ const updateUserProfile = async (req, res) => {
             user.address = updates.address;
         }
 
-        // ── Profile picture (handled by multer) ──────────────────────────────
+        
         if (req.file) {
             user.profilePicture = req.file.path.replace(/\\/g, "/");
         }
@@ -100,7 +100,7 @@ const updateUserProfile = async (req, res) => {
             metadata: { updatedFields: Object.keys(updates) }
         });
 
-        // Return profile without any sensitive fields
+        
         const userResponse = user.toObject();
         const sensitiveFields = [
             'password', 'passwordHistory', 'emailOTP', 'emailOTPExpiry',
