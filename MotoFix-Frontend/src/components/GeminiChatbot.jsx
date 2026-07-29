@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import DOMPurify from 'dompurify';
-import { MessageSquare, Send, X, Loader } from 'lucide-react'; // Using lucide-react icons
-import './GeminiChatbot.css'; // We will create this CSS file next
+import { MessageSquare, Send, X, Loader } from 'lucide-react'; 
+import './GeminiChatbot.css'; 
 
 const GeminiChatbot = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -12,7 +12,7 @@ const GeminiChatbot = () => {
     const [isLoading, setIsLoading] = useState(false);
     const chatBodyRef = useRef(null);
 
-    // Initial greeting message
+    
     useEffect(() => {
         if (isOpen && messages.length === 0) {
             setMessages([{
@@ -22,7 +22,7 @@ const GeminiChatbot = () => {
         }
     }, [isOpen]);
 
-    // Auto-scroll to the latest message
+    
     useEffect(() => {
         if (chatBodyRef.current) {
             chatBodyRef.current.scrollTop = chatBodyRef.current.scrollHeight;
@@ -40,7 +40,7 @@ const GeminiChatbot = () => {
         setIsLoading(true);
 
         try {
-            // NOTE: This assumes your backend is running and has the /api/gemini/chat endpoint
+            
             const res = await axios.post('http://192.168.1.100:5050/api/gemini/chat', {
                 message: input,
                 history: history,
@@ -49,7 +49,7 @@ const GeminiChatbot = () => {
             const botMessage = { text: res.data.response, sender: 'bot' };
             setMessages(prev => [...prev, botMessage]);
 
-            // Update conversation history for context
+            
             setHistory(prev => [
                 ...prev,
                 { role: "user", parts: [{ text: input }] },
