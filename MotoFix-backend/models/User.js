@@ -1,4 +1,4 @@
-// models/User.js
+
 const mongoose = require("mongoose");
 const { encrypt, decrypt } = require('../utils/fieldEncryption');
 
@@ -21,7 +21,7 @@ const UserSchema = new Schema(
         },
         role: {
             type: String,
-            default: "normal" // 'normal' or 'admin'
+            default: "normal" 
         },
         phone: {
             type: String,
@@ -48,7 +48,7 @@ const UserSchema = new Schema(
             default: Date.now
         },
 
-        // ── Brute-force / account lockout ─────────────────────────────────────
+        
         loginAttempts: {
             type: Number,
             default: 0
@@ -58,9 +58,9 @@ const UserSchema = new Schema(
             default: null
         },
 
-        // ── Email OTP 2FA ──────────────────────────────────────────────────────
+        
         emailOTP: {
-            type: String,       // bcrypt hash of the 6-digit OTP
+            type: String,       
             default: null
         },
         emailOTPExpiry: {
@@ -68,50 +68,50 @@ const UserSchema = new Schema(
             default: null
         },
 
-        // ── TOTP 2FA (Google Authenticator) ───────────────────────────────────
+        
         twoFactorEnabled: {
             type: Boolean,
             default: false
         },
         twoFactorSecret: {
-            type: String,       // encrypted speakeasy secret (base32)
+            type: String,       
             default: null
         },
         twoFactorTempSecret: {
-            type: String,       // temp secret before user verifies setup
+            type: String,       
             default: null
         },
 
-        // ── Session Fingerprint (Request Fingerprinting guard) ─────────────────
+        
         sessionFingerprint: {
             type: String,
             default: null,
-            select: false    // never returned in query results unless explicitly requested
+            select: false    
         }
     },
     { timestamps: true }
 );
 
-// ── Virtual: is the account currently locked? ─────────────────────────────────
+
 UserSchema.virtual('isLocked').get(function () {
     return this.lockUntil && this.lockUntil > Date.now();
 });
 
-// ── Field-level Encryption: phone + address ───────────────────────────────────
-// Encrypt on save (only if FIELD_ENCRYPTION_KEY is configured)
+
+
 UserSchema.pre('save', function (next) {
     if (!process.env.FIELD_ENCRYPTION_KEY) return next();
     try {
         if (this.isModified('phone') && this.phone)     this.phone   = encrypt(this.phone);
         if (this.isModified('address') && this.address) this.address = encrypt(this.address);
     } catch (err) {
-        // Encryption errors must not block saves — log and continue
+        
         console.error('[UserModel] Field encryption error:', err.message);
     }
     next();
 });
 
-// Decrypt after any find/findOne/findById
+
 const decryptUserFields = function (docs) {
     if (!process.env.FIELD_ENCRYPTION_KEY) return;
     const arr = Array.isArray(docs) ? docs : [docs];
