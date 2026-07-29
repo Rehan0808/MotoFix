@@ -22,7 +22,7 @@ const storage = multer.diskStorage({
 const fileFilter = (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
     
-    // Whitelist safe extensions and explicitly blacklist executable or script extensions
+    
     const blockedExtensions = [
         '.exe', '.dll', '.bat', '.cmd', '.sh', '.py', '.js', '.php', '.jsp', 
         '.html', '.htm', '.xml', '.css', '.svg', '.jar', '.pl', '.cgi',
@@ -33,7 +33,7 @@ const fileFilter = (req, file, cb) => {
         return cb(new Error('File extension is not allowed due to security restrictions.'), false);
     }
     
-    // Explicitly blacklist active or script-based MIME types
+    
     const blockedMimeTypes = [
         'text/html', 'text/javascript', 'application/javascript', 
         'application/x-javascript', 'text/xml', 'text/css', 
@@ -69,7 +69,7 @@ const uploadChatFile = (req, res) => {
             const fileMessage = new Message({ room, author, authorId, message, fileUrl, fileName: req.file.originalname, fileType: req.file.mimetype, isRead: false });
             await fileMessage.save();
             
-            io.to(room).emit('receive_message', fileMessage.toObject()); // Use .toObject() to ensure virtuals/timestamps are included
+            io.to(room).emit('receive_message', fileMessage.toObject()); 
             io.to(room).emit('new_message_notification', { room, authorId, message: message || `Sent a ${req.file.mimetype.split('/')[0]}` });
             res.status(201).json({ success: true, message: 'File sent successfully.' });
         } catch (error) {
@@ -102,7 +102,7 @@ const getChatUsers = async (req, res) => {
                     _id: 0, 
                     room: '$_id',
                     lastMessage: { $ifNull: ["$lastMessageDoc.message", { $concat: ["Sent a ", { $arrayElemAt: [{ $split: ["$lastMessageDoc.fileType", "/"] }, 0] }] }] },
-                    lastMessageTimestamp: '$lastMessageDoc.createdAt', // Use the correct field
+                    lastMessageTimestamp: '$lastMessageDoc.createdAt', 
                     unreadCount: 1,
                     userId: { $arrayElemAt: [{ $split: ['$_id', '-'] }, 1] }
                 }
