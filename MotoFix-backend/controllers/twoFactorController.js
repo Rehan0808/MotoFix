@@ -1,9 +1,9 @@
-// controllers/twoFactorController.js
-/**
- * TOTP 2FA — Google Authenticator compatible.
- * Uses speakeasy for TOTP secret generation/verification.
- * Uses qrcode to generate a scannable QR code PNG as a data URL.
- */
+
+
+
+
+
+
 const speakeasy = require('speakeasy');
 const QRCode    = require('qrcode');
 const jwt       = require('jsonwebtoken');
@@ -11,7 +11,7 @@ const { v4: uuidv4 } = require('uuid');
 const User      = require('../models/User');
 const { logAudit } = require('../middlewares/auditLogger');
 
-// ─── Setup: Generate secret + QR code ─────────────────────────────────────────
+
 exports.setup2FA = async (req, res) => {
     try {
         const user = await User.findById(req.user._id);
@@ -21,17 +21,17 @@ exports.setup2FA = async (req, res) => {
             return res.status(400).json({ success: false, message: '2FA is already enabled on your account.' });
         }
 
-        // Generate a new TOTP secret
+        
         const secret = speakeasy.generateSecret({
             name: `MotoFix (${user.email})`,
             length: 32
         });
 
-        // Store temp secret (not yet confirmed)
+        
         user.twoFactorTempSecret = secret.base32;
         await user.save();
 
-        // Generate QR code as a data URL
+        
         const qrCodeDataUrl = await QRCode.toDataURL(secret.otpauth_url);
 
         await logAudit('2fa_setup_initiated', {
@@ -42,7 +42,7 @@ exports.setup2FA = async (req, res) => {
             success: true,
             message: 'Scan the QR code with Google Authenticator, then verify with the 6-digit code.',
             qrCode: qrCodeDataUrl,
-            secret: secret.base32, // also show manual entry option
+            secret: secret.base32, 
         });
 
     } catch (err) {
@@ -51,7 +51,7 @@ exports.setup2FA = async (req, res) => {
     }
 };
 
-// ─── Verify setup: Confirm the TOTP token to enable 2FA ─────────────────────
+
 exports.verify2FASetup = async (req, res) => {
     const { token } = req.body;
     if (!token) return res.status(400).json({ success: false, message: 'TOTP code is required.' });
@@ -66,7 +66,7 @@ exports.verify2FASetup = async (req, res) => {
             secret: user.twoFactorTempSecret,
             encoding: 'base32',
             token: token.trim(),
-            window: 1 // allow 30s clock drift
+            window: 1 
         });
 
         if (!verified) {
@@ -77,7 +77,7 @@ exports.verify2FASetup = async (req, res) => {
             return res.status(401).json({ success: false, message: 'Invalid code. Please try again.' });
         }
 
-        // Promote temp secret to permanent
+        
         user.twoFactorSecret = user.twoFactorTempSecret;
         user.twoFactorTempSecret = null;
         user.twoFactorEnabled = true;
@@ -98,7 +98,7 @@ exports.verify2FASetup = async (req, res) => {
     }
 };
 
-// ─── Disable 2FA ──────────────────────────────────────────────────────────────
+
 exports.disable2FA = async (req, res) => {
     const { token } = req.body;
     if (!token) return res.status(400).json({ success: false, message: 'TOTP code required to disable 2FA.' });
@@ -141,7 +141,7 @@ exports.disable2FA = async (req, res) => {
     }
 };
 
-// ─── Verify TOTP at login ─────────────────────────────────────────────────────
+
 exports.verifyTOTPLogin = async (req, res) => {
     const { tempToken, token } = req.body;
 
@@ -160,7 +160,7 @@ exports.verifyTOTPLogin = async (req, res) => {
             return res.status(400).json({ success: false, message: 'TOTP is not configured for this account.' });
         }
 
-        // Check if locked
+        
         if (user.isLocked) {
             return res.status(423).json({
                 success: false,
@@ -196,11 +196,11 @@ exports.verifyTOTPLogin = async (req, res) => {
             return res.status(401).json({ success: false, message: `Invalid authenticator code. ${remaining} attempt(s) remaining.` });
         }
 
-        // Reset failed login attempts on success
+        
         user.loginAttempts = 0;
         await user.save();
 
-        // Issue full JWT
+        
         const jti = uuidv4();
         const fullToken = jwt.sign(
             { jti, _id: user._id, email: user.email, fullName: user.fullName, role: user.role },
