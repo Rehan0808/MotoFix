@@ -1,4 +1,4 @@
-// models/AuditLog.js
+
 const mongoose = require("mongoose");
 
 const AuditLogSchema = new mongoose.Schema(
@@ -6,7 +6,7 @@ const AuditLogSchema = new mongoose.Schema(
         userId: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
-            default: null   // null for anonymous / pre-auth events
+            default: null   
         },
         userEmail: {
             type: String,
@@ -68,11 +68,11 @@ const AuditLogSchema = new mongoose.Schema(
     { timestamps: true }
 );
 
-// TTL index: auto-delete audit logs older than 90 days
+
 AuditLogSchema.index({ createdAt: 1 }, { expireAfterSeconds: 90 * 24 * 3600 });
-// Fast lookup by user
+
 AuditLogSchema.index({ userId: 1, createdAt: -1 });
-// Fast lookup by action
+
 AuditLogSchema.index({ action: 1, createdAt: -1 });
 
 module.exports = mongoose.model("AuditLog", AuditLogSchema);
