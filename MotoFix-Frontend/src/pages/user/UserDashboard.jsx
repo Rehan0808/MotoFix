@@ -9,7 +9,7 @@ import { AuthContext } from '../../auth/AuthContext';
 import { apiFetchUser } from '../../services/api';
 import { socket } from '../../services/socket';
 
-// --- Lazy Load Pages for Better Performance ---
+
 const UserHomePage = lazy(() => import('./subpages/UserHomePage'));
 const UserBookingsPage = lazy(() => import('./subpages/MyBookingPage'));
 const NewBookingPage = lazy(() => import('./subpages/NewBookingPage'));
@@ -20,11 +20,11 @@ const ChatPage = lazy(() => import('./subpages/ChatPage'));
 const ServiceDetailsPage = lazy(() => import('./subpages/ServiceDetailsPage'));
 
 
-// --- Import Non-Lazy Components ---
+
 import UserSidebarContent from './components/UserSidebarContent';
 import ConfirmationModal from '../../components/ui/ConfirmationModal';
 
-// --- Loading Spinner Component ---
+
 const LoadingFallback = () => (
     <div className="flex justify-center items-center h-full">
         <div className="w-8 h-8 border-3 border-[rgba(245,192,0,0.2)] border-t-[#F5C000] rounded-full animate-spin"></div>
@@ -43,7 +43,7 @@ const UserDashboard = () => {
     const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('userTheme') === 'dark');
     const [unreadChatCount, setUnreadChatCount] = useState(0);
 
-    // Effect for fetching initial user data and unread chat count
+    
     useEffect(() => {
         const fetchInitialData = async () => {
             if (!user) return;
@@ -66,7 +66,7 @@ const UserDashboard = () => {
         fetchInitialData();
     }, [user]);
 
-    // Effect for Socket.IO listeners for chat notifications
+    
     useEffect(() => {
         if (!currentUser) return;
         const room = `chat-${currentUser._id}`;
@@ -87,18 +87,18 @@ const UserDashboard = () => {
         };
     }, [currentUser, location.pathname]);
 
-    // Effect for managing document title with notification count
+    
     useEffect(() => {
         document.title = unreadChatCount > 0 ? `(${unreadChatCount}) MotoFix Customer` : 'MotoFix Customer';
     }, [unreadChatCount]);
 
-    // Effect for toggling dark mode
+    
     useEffect(() => {
         document.documentElement.classList.toggle('dark', isDarkMode);
         localStorage.setItem('userTheme', isDarkMode ? 'dark' : 'light');
     }, [isDarkMode]);
 
-    // Effect to derive active page from URL for sidebar highlighting
+    
     useEffect(() => {
         const path = location.pathname.split('/user/')[1] || 'dashboard';
         setActivePage(path.split('/')[0]);
