@@ -7,10 +7,10 @@ export const useLoginUser = () => {
         mutationFn: loginUserService,
         mutationKey: ["login-key"],
         onSuccess: (res) => {
-            console.log("Login response:", res); // 👀 Check this
+            console.log("Login response:", res); 
 
-            // Correct: res.data is the user, res.token is the token
-            login(res.data, res.token); // 
+            
+            login(res.data, res.token); 
             toast.success("Login successful!");
         },
 
