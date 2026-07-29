@@ -13,7 +13,7 @@ const UserProfilePage = ({ currentUser, setCurrentUser }) => {
     const [initialProfile, setInitialProfile] = useState({});
     const fileInputRef = useRef(null);
 
-    // 2FA & Export States
+    
     const [is2FAModalOpen, setIs2FAModalOpen] = useState(false);
     const [is2FADisableModalOpen, setIs2FADisableModalOpen] = useState(false);
     const [qrCode, setQrCode] = useState('');
@@ -93,7 +93,7 @@ const UserProfilePage = ({ currentUser, setCurrentUser }) => {
             const updatedData = { ...data.data, address: data.data.address || '' };
             setProfile(updatedData);
             setInitialProfile(updatedData);
-            setCurrentUser(updatedData); // Update parent state
+            setCurrentUser(updatedData); 
             setIsEditing(false);
             toast.success(data.message || 'Profile spec updated successfully!');
         } catch (error) {
@@ -116,7 +116,7 @@ const UserProfilePage = ({ currentUser, setCurrentUser }) => {
     const handleImageError = (e) => { e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(profile.fullName || 'U')}&background=F5F3E7&color=111118&size=128`; };
     const profilePictureSrc = profile.profilePictureUrl || (profile.profilePicture ? `http://192.168.1.100:5050/${profile.profilePicture}` : `https://ui-avatars.com/api/?name=${encodeURIComponent(profile.fullName || 'U')}&background=F5F3E7&color=111118&size=128`);
 
-    // 2FA Handlers
+    
     const handleStart2FASetup = async () => {
         setIs2FALoading(true);
         try {
@@ -189,7 +189,7 @@ const UserProfilePage = ({ currentUser, setCurrentUser }) => {
         }
     };
 
-    // GDPR Export Handler
+    
     const handleExportUserData = async () => {
         setIsExporting(true);
         try {
