@@ -8,7 +8,7 @@ import { API_HOST } from '../../../config';
 import Card from '../../../components/ui/Card';
 import Button from '../../../components/ui/Button';
 
-// --- Reusable Service Card Component ---
+
 const ServiceCard = ({ service }) => {
     const placeholderImage = `https://placehold.co/600x400/f5f3e7/111118?text=${encodeURIComponent(service.name)}`;
     const imageUrl = service.image ? `${API_HOST}/${service.image}` : placeholderImage;
@@ -48,7 +48,7 @@ const ServiceCard = ({ service }) => {
     );
 };
 
-// --- Main User Home Page Component ---
+
 const UserHomePage = () => {
     const [services, setServices] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
