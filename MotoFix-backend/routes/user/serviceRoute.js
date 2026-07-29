@@ -1,9 +1,9 @@
-// routes/user/serviceRoutes.js
+
 const express = require('express');
 const router = express.Router();
 
 const { getAvailableServices, getServiceById } = require('../../controllers/user/serviceController');
-const { authenticateUser } = require('../../middlewares/authorizedUser'); // Corrected middleware name
+const { authenticateUser } = require('../../middlewares/authorizedUser'); 
 
 
 router.get('/services', authenticateUser, getAvailableServices);
