@@ -1,4 +1,4 @@
-// controllers/userController.js
+
 const User = require("../models/User");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
@@ -10,14 +10,14 @@ const { revokeToken } = require('../middlewares/tokenBlacklist');
 const { captureFingerprint } = require('../middlewares/fingerprintGuard');
 const { generateRandomText, generateCaptchaToken, validateCaptcha, generateCaptchaSvg } = require("../utils/captchaHelper");
 
-// ── Constants ─────────────────────────────────────────────────────────────────
+
 const MAX_LOGIN_ATTEMPTS = 5;
-const LOCK_DURATION_MS   = 10 * 1000; // 10 seconds
-const OTP_EXPIRY_MS      = 10 * 60 * 1000; // 10 minutes
+const LOCK_DURATION_MS   = 10 * 1000; 
+const OTP_EXPIRY_MS      = 10 * 60 * 1000; 
 const JWT_EXPIRY         = '7d';
 const COOKIE_MAX_AGE_MS  = 7 * 24 * 60 * 60 * 1000;
 
-// ── Email transporter ─────────────────────────────────────────────────────────
+
 const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: {
@@ -26,7 +26,7 @@ const transporter = nodemailer.createTransport({
     },
 });
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+
 
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
 
@@ -93,13 +93,13 @@ const sendOTPEmail = async (email, fullName, otp) => {
     await transporter.sendMail(mailOptions);
 };
 
-// ═════════════════════════════════════════════════════════════════════════════
-// CAPTCHA
-// ═════════════════════════════════════════════════════════════════════════════
+
+
+
 exports.getCaptcha = async (req, res) => {
     try {
         const captchaText = generateRandomText(5);
-        const captchaToken = generateCaptchaToken(captchaText, 5); // 5 min expiry
+        const captchaToken = generateCaptchaToken(captchaText, 5); 
         const captchaSvg = generateCaptchaSvg(captchaText);
         
         return res.status(200).json({
@@ -113,9 +113,9 @@ exports.getCaptcha = async (req, res) => {
     }
 };
 
-// ═════════════════════════════════════════════════════════════════════════════
-// REGISTER
-// ═════════════════════════════════════════════════════════════════════════════
+
+
+
 exports.registerUser = async (req, res) => {
     const { email, fullName, password, captchaText, captchaToken } = req.body;
 
@@ -164,7 +164,7 @@ exports.registerUser = async (req, res) => {
             return res.status(409).json({ success: false, message: "User with this email already exists" });
         }
 
-        const hashedPassword = await bcrypt.hash(password, 12); // rounds=12 for stronger hashing
+        const hashedPassword = await bcrypt.hash(password, 12); 
 
         const newUser = new User({
             email: trimmedEmail,
@@ -195,9 +195,9 @@ exports.registerUser = async (req, res) => {
     }
 };
 
-// ═════════════════════════════════════════════════════════════════════════════
-// LOGIN — Step 1: Validate password, send OTP
-// ═════════════════════════════════════════════════════════════════════════════
+
+
+
 exports.loginUser = async (req, res) => {
     const { email, password } = req.body;
 
@@ -213,12 +213,12 @@ exports.loginUser = async (req, res) => {
         const trimmedEmail = email.trim().toLowerCase();
         const user = await User.findOne({ email: trimmedEmail });
 
-        // Generic "not found" response prevents user enumeration
+        
         if (!user) {
             return res.status(401).json({ success: false, message: "Invalid credentials" });
         }
 
-        // ── Account lockout check ──────────────────────────────────────────────
+        
         if (user.isLocked) {
             const remainingMs = user.lockUntil - Date.now();
             const remainingSec = Math.max(1, Math.ceil(remainingMs / 1000));
@@ -233,11 +233,11 @@ exports.loginUser = async (req, res) => {
             });
         }
 
-        // ── Password verification ──────────────────────────────────────────────
+        
         const isPasswordCorrect = await bcrypt.compare(password, user.password);
 
         if (!isPasswordCorrect) {
-            // Increment attempt counter
+            
             user.loginAttempts = (user.loginAttempts || 0) + 1;
 
             if (user.loginAttempts >= MAX_LOGIN_ATTEMPTS) {
@@ -270,18 +270,18 @@ exports.loginUser = async (req, res) => {
             });
         }
 
-        // ── Password correct: reset lockout counter ────────────────────────────
+        
         user.loginAttempts = 0;
         user.lockUntil = null;
 
-        // Bypass OTP in test environment or for mock seed accounts
+        
         const mockEmails = ['admin@motofix.com', 'superadmin@motofix.com', 'user@motofix.com'];
         const shouldBypassOTP = process.env.NODE_ENV === 'test' || mockEmails.includes(user.email.toLowerCase());
 
         if (shouldBypassOTP) {
             const { token } = issueJWT(user);
             await user.save();
-            // Capture session fingerprint for bypass-OTP logins
+            
             await captureFingerprint(req, user);
             await logAudit('login_success', {
                 userId: user._id, userEmail: trimmedEmail, req, status: 'success',
@@ -295,9 +295,9 @@ exports.loginUser = async (req, res) => {
             });
         }
 
-        // ── If TOTP 2FA is enabled, skip email OTP and return totp challenge ──
+        
         if (user.twoFactorEnabled) {
-            // Store a temp session marker — full JWT issued after TOTP verification
+            
             const tempToken = jwt.sign(
                 { _id: user._id, email: user.email, phase: 'totp_challenge' },
                 process.env.SECRET,
@@ -316,7 +316,7 @@ exports.loginUser = async (req, res) => {
             });
         }
 
-        // ── Email OTP 2FA ──────────────────────────────────────────────────────
+        
         const otp = generateOTP();
         const otpHash = await bcrypt.hash(otp, 10);
         user.emailOTP = otpHash;
@@ -330,7 +330,7 @@ exports.loginUser = async (req, res) => {
             return res.status(500).json({ success: false, message: "Failed to send verification code. Please try again." });
         }
 
-        // Temp token valid for 10 min — used to identify user in /verify-otp
+        
         const tempToken = jwt.sign(
             { _id: user._id, email: user.email, phase: 'otp_challenge' },
             process.env.SECRET,
@@ -355,9 +355,9 @@ exports.loginUser = async (req, res) => {
     }
 };
 
-// ═════════════════════════════════════════════════════════════════════════════
-// VERIFY OTP — Step 2: Validate OTP, issue full JWT
-// ═════════════════════════════════════════════════════════════════════════════
+
+
+
 exports.verifyOTP = async (req, res) => {
     const { tempToken, otp } = req.body;
 
@@ -377,7 +377,7 @@ exports.verifyOTP = async (req, res) => {
             return res.status(404).json({ success: false, message: "User not found." });
         }
 
-        // Check if locked
+        
         if (user.isLocked) {
             return res.status(423).json({
                 success: false,
@@ -385,7 +385,7 @@ exports.verifyOTP = async (req, res) => {
             });
         }
 
-        // Check OTP expiry
+        
         if (!user.emailOTPExpiry || user.emailOTPExpiry < new Date()) {
             user.emailOTP = null;
             user.emailOTPExpiry = null;
@@ -397,7 +397,7 @@ exports.verifyOTP = async (req, res) => {
             return res.status(401).json({ success: false, message: "Verification code has expired. Please log in again." });
         }
 
-        // Validate OTP
+        
         const isOTPValid = await bcrypt.compare(otp.trim(), user.emailOTP);
         if (!isOTPValid) {
             user.loginAttempts = (user.loginAttempts || 0) + 1;
@@ -422,13 +422,13 @@ exports.verifyOTP = async (req, res) => {
             return res.status(401).json({ success: false, message: `Invalid verification code. ${remaining} attempt(s) remaining.` });
         }
 
-        // OTP valid — clear it (single use)
+        
         user.emailOTP = null;
         user.emailOTPExpiry = null;
         user.loginAttempts = 0;
         await user.save();
 
-        // Issue full JWT
+        
         const { token } = issueJWT(user);
 
         const userData = {
@@ -438,7 +438,7 @@ exports.verifyOTP = async (req, res) => {
             role: user.role,
         };
 
-        // Capture session fingerprint for this new authenticated session
+        
         await captureFingerprint(req, user);
 
         await logAudit('login_success', {
@@ -457,12 +457,12 @@ exports.verifyOTP = async (req, res) => {
     }
 };
 
-// ═════════════════════════════════════════════════════════════════════════════
-// LOGOUT — Revoke token
-// ═════════════════════════════════════════════════════════════════════════════
+
+
+
 exports.logoutUser = async (req, res) => {
     try {
-        // Revoke the token if it carries a jti
+        
         let token = req.cookies?.token;
         if (!token && req.headers.authorization?.startsWith('Bearer ')) {
             token = req.headers.authorization.split(' ')[1];
@@ -490,9 +490,9 @@ exports.logoutUser = async (req, res) => {
     }
 };
 
-// ═════════════════════════════════════════════════════════════════════════════
-// FORGOT PASSWORD
-// ═════════════════════════════════════════════════════════════════════════════
+
+
+
 exports.sendResetLink = async (req, res) => {
     const { email } = req.body;
 
@@ -506,7 +506,7 @@ exports.sendResetLink = async (req, res) => {
         const trimmedEmail = email.trim().toLowerCase();
         const user = await User.findOne({ email: trimmedEmail });
 
-        // Always return success to prevent email enumeration
+        
         if (!user) {
             return res.status(200).json({
                 success: true,
@@ -549,9 +549,9 @@ exports.sendResetLink = async (req, res) => {
     }
 };
 
-// ═════════════════════════════════════════════════════════════════════════════
-// RESET PASSWORD
-// ═════════════════════════════════════════════════════════════════════════════
+
+
+
 exports.resetPassword = async (req, res) => {
     const { token } = req.params;
     const { password } = req.body;
@@ -566,7 +566,7 @@ exports.resetPassword = async (req, res) => {
         const user = await User.findById(decoded.id);
         if (!user) return res.status(404).json({ success: false, message: "User not found." });
 
-        // Name-in-password check
+        
         const nameParts = user.fullName.toLowerCase().split(' ');
         const isNameInPassword = nameParts.some(part =>
             part.length > 3 &&
@@ -577,7 +577,7 @@ exports.resetPassword = async (req, res) => {
             return res.status(400).json({ success: false, message: "Password cannot contain your name." });
         }
 
-        // Password history check (last 5)
+        
         for (const oldHash of (user.passwordHistory || [])) {
             if (await bcrypt.compare(password, oldHash)) {
                 return res.status(400).json({ success: false, message: "You cannot reuse any of your last 5 passwords." });
@@ -591,7 +591,7 @@ exports.resetPassword = async (req, res) => {
         user.password = hashedPassword;
         user.passwordHistory = newHistory;
         user.lastPasswordChange = Date.now();
-        user.loginAttempts = 0;  // reset lockout on password change
+        user.loginAttempts = 0;  
         user.lockUntil = null;
         await user.save();
 
