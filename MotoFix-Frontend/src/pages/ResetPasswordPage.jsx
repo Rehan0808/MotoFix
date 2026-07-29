@@ -14,7 +14,7 @@ const ResetPasswordPage = () => {
     const [loading, setLoading] = useState(false);
     const [mounted, setMounted] = useState(false);
 
-    // State for toggling password visibility
+    
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
