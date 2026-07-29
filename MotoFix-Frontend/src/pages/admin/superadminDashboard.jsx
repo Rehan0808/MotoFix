@@ -23,7 +23,7 @@ import { toast } from 'react-toastify';
 
 const API_BASE_URL = "http://192.168.1.100:5050/api/admin";
 
-// API helper utility
+
 const apiFetch = async (endpoint, options = {}) => {
     const headers = {
         'Authorization': `Bearer ${localStorage.getItem('token')}`,
@@ -38,7 +38,7 @@ const apiFetch = async (endpoint, options = {}) => {
     return response;
 };
 
-// UI Components
+
 const Card = ({ children, className = '' }) => (
     <div className={`bg-white border border-[rgba(0,0,0,0.08)] rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.06)] p-6 transition-all duration-200 ${className}`}>
         {children}
@@ -113,7 +113,7 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
     );
 };
 
-// Sidebar link helper
+
 const NavLink = ({ page, icon: Icon, activePage, onLinkClick, children }) => {
     const isActive = activePage === page;
     return (
@@ -132,7 +132,7 @@ const NavLink = ({ page, icon: Icon, activePage, onLinkClick, children }) => {
     );
 };
 
-// --- Page 1: Overview Dashboard ---
+
 const OverviewPage = () => {
     const [stats, setStats] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -231,7 +231,7 @@ const OverviewPage = () => {
     );
 };
 
-// --- Page 2: Users Management ---
+
 const UserFormModal = ({ isOpen, onClose, onSave, user }) => {
     const [formData, setFormData] = useState({ fullName: '', email: '', password: '', role: 'user', phone: '' });
 
@@ -311,9 +311,9 @@ const UsersPage = () => {
     const handleSave = async (formData) => {
         try {
             if (editingUser) {
-                // Update User Info & Role (promotions)
+                
                 await apiFetch(`/users/${editingUser._id}`, { method: 'PUT', body: JSON.stringify(formData) });
-                // If promotion endpoint is separate:
+                
                 await apiFetch(`/users/${editingUser._id}/promote`, { method: 'PUT', body: JSON.stringify({ role: formData.role }) });
                 toast.success('User updated successfully!');
             } else {
@@ -421,7 +421,7 @@ const UsersPage = () => {
     );
 };
 
-// --- Page 3: Audit Logs Viewer ---
+
 const LogDetailModal = ({ isOpen, onClose, log }) => {
     if (!log) return null;
     return (
@@ -620,7 +620,7 @@ const AuditLogsPage = () => {
     );
 };
 
-// --- Main Superadmin Page SPA Shell ---
+
 const SuperadminDashboard = () => {
     const [activePage, setActivePage] = useState(() => (window.location.hash.replace('#/superadmin/', '').split('/')[0] || 'dashboard'));
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
