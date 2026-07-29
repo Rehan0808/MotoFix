@@ -1,17 +1,17 @@
-// middlewares/requestLogger.js
+
 const logger = require('../utils/logger');
 
-// Fields that must NEVER appear in logs
+
 const SENSITIVE_KEYS = new Set([
     'password', 'currentPassword', 'newPassword', 'confirmPassword',
     'token', 'otp', 'secret', 'twoFactorSecret', 'twoFactorTempSecret',
     'creditCard', 'cardNumber', 'cvv', 'ssn', 'emailOTP'
 ]);
 
-/**
- * Recursively redact sensitive fields from an object before logging.
- * Returns a new object — never mutates the original.
- */
+
+
+
+
 const redactSensitive = (obj, depth = 0) => {
     if (depth > 5 || obj === null || obj === undefined) return obj;
     if (typeof obj !== 'object') return obj;
@@ -28,7 +28,7 @@ const redactSensitive = (obj, depth = 0) => {
     return redacted;
 };
 
-// Auth endpoints where query params should not be logged
+
 const SENSITIVE_URLS = ['/api/auth/', '/api/user/2fa/', '/api/user/export-data'];
 
 module.exports = (req, res, next) => {
@@ -46,7 +46,7 @@ module.exports = (req, res, next) => {
             statusCode,
             duration: `${duration}ms`,
             userAgent: req.headers['user-agent'],
-            // Only log body/query for non-sensitive endpoints, and always redact
+            
             body: isSensitiveUrl ? '[HIDDEN]' : redactSensitive(req.body),
             query: isSensitiveUrl ? '[HIDDEN]' : redactSensitive(req.query),
         };
