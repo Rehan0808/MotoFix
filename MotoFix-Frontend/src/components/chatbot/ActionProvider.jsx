@@ -9,7 +9,7 @@ const createActionProvider = (user) => {
             this.user = user;
         }
 
-        // --- Helper to create and update state with a bot message ---
+        
         updateChatbotState(message, stateChanges = {}) {
             this.setState((prevState) => ({
                 ...prevState,
@@ -18,10 +18,10 @@ const createActionProvider = (user) => {
             }));
         }
 
-        // --- Helper to get contextual options ---
+        
         getOptions = () => {
             const guestOptions = [
-                // THIS NOW CALLS THE NEW DEDICATED HANDLER
+                
                 { text: 'Our Services', handler: this.showServiceOptions, id: 1 },
                 { text: 'Payment Options', handler: this.handlePaymentInquiry, id: 2 },
                 { text: 'How to Book', handler: this.handleBookingInquiry, id: 3 },
@@ -37,21 +37,21 @@ const createActionProvider = (user) => {
                     { text: 'Total Bookings', handler: this.handleAdminTotalBookings, id: 5 },
                     { text: 'Pending Bookings', handler: this.handleAdminPendingBookings, id: 6 },
                     { text: 'Total Revenue', handler: this.handleAdminRevenue, id: 7 },
-                    { text: 'View Services List', handler: this.showServiceOptions, id: 1 }, // Added for admin
+                    { text: 'View Services List', handler: this.showServiceOptions, id: 1 }, 
                 ];
-            } else { // Regular User
+            } else { 
                 return [
                     { text: 'My Profile', handler: this.handleProfileInquiry, id: 8 },
                     { text: 'My Bookings', handler: this.handleUserBookings, id: 9 },
                     { text: 'Upcoming Bookings', handler: this.handleUserUpcomingServices, id: 10 },
                     { text: 'My Loyalty Points', handler: this.handleUserLoyaltyPoints, id: 11 },
-                     // THIS NOW CALLS THE NEW DEDICATED HANDLER
+                     
                     { text: 'Our Services', handler: this.showServiceOptions, id: 1 },
                 ];
             }
         }
         
-        // --- NEW: Dedicated action to show the service options widget ---
+        
         showServiceOptions = async () => {
             try {
                 const response = await chatbotApi.get('/chatbot/services');
@@ -62,7 +62,7 @@ const createActionProvider = (user) => {
                         "Of course! Here are our services. Select one to see more details.",
                         { widget: 'serviceOptions' }
                     );
-                    this.updateChatbotState(botMessage, { services }); // Pass services to state for the widget
+                    this.updateChatbotState(botMessage, { services }); 
                 } else {
                     this.updateChatbotState(this.createChatBotMessage("We don't have any services listed right now."));
                 }
@@ -72,7 +72,7 @@ const createActionProvider = (user) => {
             }
         };
 
-        // --- Action to show help options ---
+        
         handleHelp = () => {
             const options = this.getOptions();
             const botMessage = this.createChatBotMessage(
@@ -82,7 +82,7 @@ const createActionProvider = (user) => {
             this.updateChatbotState(botMessage, { options });
         };
         
-        // --- Generic Actions ---
+        
         greet = () => {
             const options = this.getOptions();
             const greetingMessage = this.createChatBotMessage(
@@ -124,7 +124,7 @@ const createActionProvider = (user) => {
             this.updateChatbotState(message);
         }
 
-        // This function now handles typed messages like "tell me about services" or "oil change"
+        
         handleServicesInquiry = async (message = "") => {
              try {
                 const response = await chatbotApi.get('/chatbot/services');
@@ -133,13 +133,13 @@ const createActionProvider = (user) => {
                 
                 const foundService = serviceNames.find(name => message.includes(name));
 
-                // If user typed a specific service name, show its details
+                
                 if (foundService) {
                     this.handleServiceDetail(foundService);
                     return;
                 }
 
-                // Otherwise, if they just typed "service" or something similar, show the options
+                
                 this.showServiceOptions();
 
             } catch (error) {
@@ -196,7 +196,7 @@ const createActionProvider = (user) => {
             }
         }
         
-        // --- Admin-Specific Actions ---
+        
         handleAdminTotalBookings = async () => {
             if (this.user?.role !== 'admin') return this.handleUnknown();
             try {
@@ -229,7 +229,7 @@ const createActionProvider = (user) => {
             }
         }
 
-        // --- User-Specific Actions ---
+        
         handleUserBookings = async () => {
              if (!this.user || this.user.role === 'admin') return this.handleUnknown();
             try {
