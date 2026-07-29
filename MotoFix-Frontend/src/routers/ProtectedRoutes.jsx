@@ -18,7 +18,7 @@ const ProtectedRoute = ({ children, requiredRole }) => {
     return <Navigate to="/login" replace />;
   }
 
-  // If page requires superadmin privileges, redirect standard admins or users
+  
   if (requiredRole === 'superadmin' && user.role !== 'superadmin') {
     if (user.role === 'admin') {
       return <Navigate to="/admin/dashboard" replace />;
@@ -26,12 +26,12 @@ const ProtectedRoute = ({ children, requiredRole }) => {
     return <Navigate to="/user/dashboard" replace />;
   }
 
-  // If page requires admin permissions and user is not admin or superadmin, push to standard user space
+  
   if (requiredRole === 'admin' && user.role !== 'admin' && user.role !== 'superadmin') {
     return <Navigate to="/user/dashboard" replace />;
   }
 
-  // If page requires standard user permissions but user is admin or superadmin, push to admin/superadmin space
+  
   if (requiredRole === 'user' && (user.role === 'admin' || user.role === 'superadmin')) {
     if (user.role === 'superadmin') {
       return <Navigate to="/superadmin" replace />;
