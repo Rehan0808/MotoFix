@@ -11,12 +11,12 @@ const storage = multer.diskStorage(
     }
 )
 const fileFilter = (req, file, cb) => {
-    // 1. Prevent Null Byte Injection
+    
     if (file.originalname.indexOf('\0') !== -1) {
         return cb(new Error('Malicious filename detected: Null Byte Injection.'), false);
     }
     
-    // 2. Double Extension Prevention
+    
     if (/\.(php|exe|sh|bat|js|html|py)\./i.test(file.originalname)) {
         return cb(new Error('Double extension file upload attempt detected.'), false);
     }
@@ -34,8 +34,8 @@ const fileFilter = (req, file, cb) => {
 };
 const upload = multer({
     storage,
-    limits: { fileSize: 5 * 1024 * 1024 }, // 5 mb optional
-    fileFilter // optional
+    limits: { fileSize: 5 * 1024 * 1024 }, 
+    fileFilter 
 })
 
 module.exports = {
