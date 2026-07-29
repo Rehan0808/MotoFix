@@ -10,7 +10,7 @@ const CANCEL_ICON_URL = 'https://media.istockphoto.com/id/1132722548/vector/roun
 
 exports.getAllBookings = async (req, res) => {
     try {
-        // Purge orphan bookings where customer user account no longer exists
+        
         const activeUserIds = await User.find().distinct('_id');
         await Booking.deleteMany({ customer: { $nin: activeUserIds } });
 
@@ -21,7 +21,7 @@ exports.getAllBookings = async (req, res) => {
 
         const matchQuery = { archivedByAdmin: { $ne: true } };
         if (search) {
-            const safeSearch = escapeRegex(search); // escape regex metacharacters + cap to 100 chars
+            const safeSearch = escapeRegex(search); 
             matchQuery.$or = [
                 { 'customer.fullName': { $regex: safeSearch, $options: 'i' } },
                 { 'serviceType':       { $regex: safeSearch, $options: 'i' } },
@@ -90,24 +90,24 @@ exports.updateBooking = async (req, res) => {
             }
         }
 
-        // --- START: CORRECTED LOGIC FOR COST CALCULATION ---
+        
         if (totalCost !== undefined) {
-            // The `totalCost` from the form is the main SERVICE cost.
+            
             booking.totalCost = parseFloat(totalCost);
 
-            // Get the pickup cost from the booking document, defaulting to 0 if it doesn't exist.
+            
             const pickupCost = booking.pickupDropoffCost || 0;
 
-            // Calculate the discount amount. The discount is typically on the service cost.
+            
             const discountAmount = booking.discountApplied ? (booking.totalCost * 0.20) : 0;
             
-            // Store the calculated discount amount for clarity on the invoice.
+            
             booking.discountAmount = discountAmount;
             
-            // CORRECTLY calculate the final amount: (Service Cost + Pickup Cost) - Discount
+            
             booking.finalAmount = (booking.totalCost + pickupCost) - discountAmount;
         }
-        // --- END: CORRECTED LOGIC FOR COST CALCULATION ---
+        
 
         await booking.save();
         
