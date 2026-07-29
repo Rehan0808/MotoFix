@@ -5,7 +5,7 @@ const {
     getServices,
     updateService, 
     deleteService,
-    getServiceWithReviews // <-- IMPORT THE NEW FUNCTION
+    getServiceWithReviews 
 } = require("../../controllers/admin/serviceController");
 
 const upload = require('../../middlewares/upload');
