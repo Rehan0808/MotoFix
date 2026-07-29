@@ -5,7 +5,7 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const cookieParser = require('cookie-parser');
 const hpp = require('hpp');
-// express-mongo-sanitize removed — replaced with inline safe sanitizer below
+
 const path = require('path');
 const http = require('http');
 const { Server } = require("socket.io");
@@ -34,19 +34,19 @@ const io = new Server(server, {
 
 app.set('socketio', io);
 
-// 1. Secure HTTP Headers (Helmet) with cross-origin assets friendly policies
+
 app.use(helmet({
     crossOriginResourcePolicy: { policy: "cross-origin" },
     contentSecurityPolicy: false,
 }));
 
-// 2. Strict CORS Whitelisting
+
 const allowedOrigins = ['http://localhost:5173', 'http://127.0.0.1:5173'];
 const corsOptions = {
     origin: function (origin, callback) {
         if (!origin) return callback(null, true);
         
-        // Dynamically allow local network IP origins (e.g. 192.168.x.x, 10.x.x.x) for Burp testing
+        
         const isLocalIp = /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})(:\d+)?$/i.test(origin);
 
         if (allowedOrigins.indexOf(origin) !== -1 || isLocalIp) {
@@ -59,17 +59,17 @@ const corsOptions = {
 };
 app.use(cors(corsOptions));
 
-// 3. Global and Auth IP Rate Limiters
+
 const globalLimiter = rateLimit({
-    windowMs: 10 * 1000, // 10 seconds
-    max: 200, // 200 requests per IP per window
+    windowMs: 10 * 1000, 
+    max: 200, 
     message: { success: false, message: 'Too many requests from this IP, please try again after 10 seconds.' },
     standardHeaders: true,
     legacyHeaders: false,
 });
 const authLimiter = rateLimit({
-    windowMs: 10 * 1000, // 10 seconds
-    max: 10, // 10 auth attempts per IP per window (tightened to match 5-attempt lockout)
+    windowMs: 10 * 1000, 
+    max: 10, 
     message: { success: false, message: 'Too many authentication attempts from this IP, please try again after 10 seconds.' },
     standardHeaders: true,
     legacyHeaders: false,
@@ -84,18 +84,18 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(hpp());
 
-// 1b. WAF — inspect every request for attack signatures (URL, query, body)
+
 app.use(waf);
 
-// 3b. CSRF Protection — double-submit cookie pattern
-//     Skips GET/HEAD/OPTIONS and /api/payment/* (excluded inside middleware).
-//     Frontend: fetch token via GET /api/auth/csrf-token, send as X-CSRF-Token header.
+
+
+
 app.use(doubleCsrfProtection);
 
-// 4a. NoSQL / MongoDB Operator Injection Prevention
-//     Recursively strips keys starting with `$` from req.body, req.query, and req.params.
-//     We mutate the object IN-PLACE (delete + reassign values) rather than replacing
-//     req.query itself, because Node 19+ makes req.query a read-only getter.
+
+
+
+
 const stripMongoOperators = (obj) => {
     if (typeof obj !== 'object' || obj === null) return;
     for (const key of Object.keys(obj)) {
@@ -118,16 +118,16 @@ app.use((req, res, next) => {
     next();
 });
 
-// 4b. Deep Injection Sanitizer: Shell command injection, embedded operator
-//     values, shell meta-characters, path traversal sequences, and CRLF.
-//     Also caps $regex search strings to 100 chars (ReDoS prevention).
+
+
+
 app.use(sanitizeRequest);
 
-// 4c. Recursive Anti-XSS Sanitizer (strips HTML / script tags, event handlers, and javascript protocols)
+
 const sanitizeXSS = (obj) => {
     if (typeof obj !== 'object' || obj === null) return;
     for (let key in obj) {
-        // Exclude passwords, secrets, OTPs, CAPTCHAs, and tokens to preserve special characters
+        
         const lowerKey = key.toLowerCase();
         if (
             lowerKey.includes('password') || 
@@ -156,14 +156,14 @@ app.use((req, res, next) => {
     next();
 });
 
-// Register request and completion logger middleware
+
 const requestLogger = require('./middlewares/requestLogger');
 app.use(requestLogger);
 
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 
-// --- Routes ---
+
 app.get('/api/auth/csrf-token', (req, res) => {
     res.json({ csrfToken: generateCsrfToken(req, res) });
 });
@@ -180,9 +180,9 @@ app.use('/api/user', require('./routes/user/dashboardRoute'));
 app.use('/api/user', require('./routes/user/bookingRoute'));
 app.use('/api/user', require('./routes/user/serviceRoute'));
 app.use('/api/user', require('./routes/user/profileRoute'));
-app.use('/api/user', require('./routes/user/securityRoute'));  // 2FA + data export
+app.use('/api/user', require('./routes/user/securityRoute'));  
 app.use('/api/user/chat', require('./routes/user/chatRoute'));
-app.use('/api/admin/audit-logs', require('./routes/admin/auditRoute'));  // Audit trail
+app.use('/api/admin/audit-logs', require('./routes/admin/auditRoute'));  
 app.use('/api/payment/esewa', require('./routes/esewaRoute'));
 app.use('/api/gemini', require('./routes/gemini'));
 app.use('/api/reviews', require('./routes/reviewRoute'));
@@ -238,7 +238,7 @@ io.on('connection', (socket) => {
 });
 
 
-// CSRF error handler — returns clean 403 instead of generic 500
+
 app.use((err, req, res, next) => {
     if (err.code === 'EBADCSRFTOKEN' || err.message?.includes('invalid csrf token')) {
         return res.status(403).json({
@@ -258,7 +258,7 @@ app.use((req, res, next) => {
 app.use((err, req, res, next) => {
     const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
     
-    // Log internal error using Winston logger
+    
     const logger = require('./utils/logger');
     logger.error(`Critical Server Error: ${err.message}`, {
         url: req.originalUrl || req.url,
@@ -270,7 +270,7 @@ app.use((err, req, res, next) => {
     res.status(statusCode).json({
         success: false,
         message: err.message,
-        // Stack trace removed to prevent information leakage even in dev mode
+        
     });
 });
 
