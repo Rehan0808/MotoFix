@@ -11,14 +11,14 @@ const config = {
     initialMessages: [
         createChatBotMessage(
             "Welcome to MotoFix! I'm here to help. Here are a few things you can ask me:",
-            // {
-            //     widget: 'generalOptions', // This widget will now be populated by the ActionProvider
-            // }
+            
+            
+            
         )
     ],
     state: {
-        services: [], // This will be populated by the API call
-        options: [],  // This will be populated by the ActionProvider's getOptions method
+        services: [], 
+        options: [],  
     },
     customComponents: {
         header: () => (
@@ -51,7 +51,7 @@ const config = {
         {
             widgetName: 'generalOptions',
             widgetFunc: (props) => <GeneralOptions {...props} />,
-            mapStateToProps: ['options'], // Ensure this widget receives the 'options' from the state
+            mapStateToProps: ['options'], 
         },
     ],
 };
