@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 
 const { getUserProfile, updateUserProfile } = require('../../controllers/user/profileController');
-const { authenticateUser } = require('../../middlewares/authorizedUser'); // ✅ Fix
+const { authenticateUser } = require('../../middlewares/authorizedUser'); 
 const upload = require('../../middlewares/fileupload');
 
 router.route('/profile')
