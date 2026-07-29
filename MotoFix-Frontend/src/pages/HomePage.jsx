@@ -13,7 +13,7 @@ const services = [
   { title: 'Full Body Detailing',  description: "A comprehensive cleaning and polishing service that restores your bike's showroom shine.", imageUrl: 'https://pplx-res.cloudinary.com/image/upload/v1749478483/gpt4o_images/oziuai3wafnxufaqcfei.png' },
 ];
 
-// Static marquee services fallback
+
 const marqueeServicesStatic = [...services, ...services];
 
 const stats = [
