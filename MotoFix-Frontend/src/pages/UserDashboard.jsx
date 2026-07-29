@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useContext } from 'react';
 import {
     LayoutDashboard, CalendarDays, User, LogOut, Menu, X, Sun, Moon,
     PlusCircle, Bike, Wrench, Edit, Trash2, AlertTriangle, Camera, MapPin,
-    CreditCard, ArrowLeft, Gift, ArrowRight, ChevronDown, ChevronUp, // Import ChevronDown for the dropdown
+    CreditCard, ArrowLeft, Gift, ArrowRight, ChevronDown, ChevronUp, 
     MessageSquare, Send, Paperclip, FileText, XCircle, Home,
     Search, ThumbsUp, Star, MessageCircle
 } from 'lucide-react';
@@ -10,17 +10,17 @@ import { toast } from 'react-toastify';
 import io from 'socket.io-client';
 import { AuthContext } from '../auth/AuthContext';
 import { submitReview } from '../api/reviewService';
-import GeminiChatbot from '../components/GeminiChatbot'; // Import the Gemini AI Chatbot component
+import GeminiChatbot from '../components/GeminiChatbot'; 
 
 const socket = io.connect("http://192.168.1.100:5050");
 const API_BASE_URL_USER = "http://192.168.1.100:5050/api/user";
-// Removed API_BASE_URL_ADMIN as it was causing Forbidden errors for regular users.
-// The workshop details (like P/D charge) will be hardcoded or assumed if not available via user API.
 
-// Define a default rate for pickup/dropoff services on the frontend for calculation.
-// In a real application, this should ideally be fetched from a public/user-accessible backend endpoint,
-// or configured server-side and included in responses for relevant actions (e.g., fetching services).
-const DEFAULT_PICKUP_DROPOFF_CHARGE_PER_KM = 50; // Example: Rs. 50 per km
+
+
+
+
+
+const DEFAULT_PICKUP_DROPOFF_CHARGE_PER_KM = 50; 
 
 const apiFetchUser = async (endpoint, options = {}) => {
     const headers = {
@@ -39,7 +39,7 @@ const apiFetchUser = async (endpoint, options = {}) => {
 };
 
 
-// --- START: Helper & Shared Components ---
+
 
 const getStatusColor = (status) => {
     switch (status) {
@@ -145,7 +145,7 @@ const StarRating = ({ rating = 0, onRatingChange, readOnly = false, size = 20 })
     );
 };
 
-// --- START: Page Specific Components ---
+
 
 const ReviewModal = ({ isOpen, onClose, booking, onReviewSubmitted }) => {
     const [rating, setRating] = useState(0);
@@ -870,35 +870,35 @@ const NewBookingPage = () => {
     const [isFetchingDropoffLocation, setIsFetchingDropoffLocation] = useState(false);
 
 
-    // Helper to calculate distance (dummy for now)
+    
     const calculateDistance = (coord1, coord2) => {
         if (!coord1 || !coord2) return 0;
-        // In a real application, integrate with a mapping service API
-        // For demonstration, returning a fixed dummy distance or random for variability
+        
+        
         const lat1 = coord1.lat;
         const lon1 = coord1.lng;
         const lat2 = coord2.lat;
         const lon2 = coord2.lng;
 
-        const R = 6371; // Radius of Earth in kilometers
+        const R = 6371; 
         const dLat = (lat2 - lat1) * Math.PI / 180;
         const dLon = (lon2 - lon1) * Math.PI / 180;
         const a = 
             Math.sin(dLat / 2) * Math.sin(dLat / 2) +
             Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
         const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        const distance = R * c; // Distance in km
+        const distance = R * c; 
         return parseFloat(distance.toFixed(2));
     };
 
-    // Removed currentWorkshopDetails from parameters as it's not available here
+    
     const updateCosts = (currentFormData, currentServices) => {
         const selectedService = currentServices.find(s => s._id === currentFormData.serviceId);
         let baseCost = selectedService ? selectedService.price : 0;
         let pDcost = 0;
         let pDDistance = 0;
 
-        // Use hardcoded rate, as admin profile is not accessible to user
+        
         if (currentFormData.requestedPickupDropoff) {
             if (currentFormData.pickupCoordinates && currentFormData.dropoffCoordinates) {
                 pDDistance = calculateDistance(currentFormData.pickupCoordinates, currentFormData.dropoffCoordinates);
@@ -925,12 +925,12 @@ const NewBookingPage = () => {
                 const { data: allServices } = await servicesRes.json();
                 setServices(allServices || []);
 
-                // Removed fetching workshop details for regular user due to 403 Forbidden.
+                
                 
                 setFormData(prev => {
                     const initialServiceId = preselectedServiceId || prev.serviceId;
                     const initialData = { ...prev, serviceId: initialServiceId };
-                    // Pass null for workshopProfile as it's not directly fetched by the user
+                    
                     const { totalCost, finalAmount, pickupDropoffCost, pickupDropoffDistance } = updateCosts(initialData, allServices);
                     return {
                         ...initialData,
@@ -950,7 +950,7 @@ const NewBookingPage = () => {
         const { name, value, type, checked } = e.target;
         let newFormData = { ...formData, [name]: type === 'checkbox' ? checked : value };
 
-        // If serviceId changes, update base cost
+        
         if (name === 'serviceId') {
             const selectedService = services.find(s => s._id === value);
             if (selectedService) {
@@ -958,8 +958,8 @@ const NewBookingPage = () => {
             }
         }
         
-        // Recalculate costs if pickup/dropoff status changes or serviceId changes
-        const { totalCost, finalAmount, pickupDropoffCost, pickupDropoffDistance } = updateCosts(newFormData, services); // Removed workshopDetails
+        
+        const { totalCost, finalAmount, pickupDropoffCost, pickupDropoffDistance } = updateCosts(newFormData, services); 
         setFormData(prev => ({ 
             ...newFormData,
             totalCost: totalCost,
@@ -993,7 +993,7 @@ const NewBookingPage = () => {
                         updatedFormData = { ...formData, dropoffAddress: newAddress, dropoffCoordinates: coords };
                     }
 
-                    const { totalCost, finalAmount, pickupDropoffCost, pickupDropoffDistance } = updateCosts(updatedFormData, services); // Removed workshopDetails
+                    const { totalCost, finalAmount, pickupDropoffCost, pickupDropoffDistance } = updateCosts(updatedFormData, services); 
                     setFormData(prev => ({ 
                         ...updatedFormData,
                         totalCost: totalCost,
@@ -1033,8 +1033,8 @@ const NewBookingPage = () => {
 
         setIsSubmitting(true);
         try {
-            // Recalculate costs one last time before sending to ensure accuracy
-            const { totalCost, finalAmount, pickupDropoffCost, pickupDropoffDistance } = updateCosts(formData, services); // Removed workshopDetails
+            
+            const { totalCost, finalAmount, pickupDropoffCost, pickupDropoffDistance } = updateCosts(formData, services); 
             const dataToSend = {
                 ...formData,
                 totalCost,
@@ -1285,7 +1285,7 @@ const UserProfilePage = ({ currentUser, setCurrentUser }) => {
     const [initialProfile, setInitialProfile] = useState({});
     const fileInputRef = useRef(null);
 
-    // 2FA & Export States
+    
     const [is2FAModalOpen, setIs2FAModalOpen] = useState(false);
     const [is2FADisableModalOpen, setIs2FADisableModalOpen] = useState(false);
     const [qrCode, setQrCode] = useState('');
@@ -1355,7 +1355,7 @@ const UserProfilePage = ({ currentUser, setCurrentUser }) => {
     const handleImageError = (e) => { e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(profile.fullName || 'U')}&background=e2e8f0&color=4a5568&size=128`; };
     const profilePictureSrc = profile.profilePictureUrl || (profile.profilePicture ? `http://192.168.1.100:5050/${profile.profilePicture}` : `https://ui-avatars.com/api/?name=${encodeURIComponent(profile.fullName || 'U')}&background=e2e8f0&color=4a5568&size=128`);
 
-    // 2FA Handlers
+    
     const handleStart2FASetup = async () => {
         setIs2FALoading(true);
         try {
@@ -1428,7 +1428,7 @@ const UserProfilePage = ({ currentUser, setCurrentUser }) => {
         }
     };
 
-    // GDPR Export Handler
+    
     const handleExportUserData = async () => {
         setIsExporting(true);
         try {
@@ -1763,7 +1763,7 @@ const UserSidebarContent = ({ activePage, onLinkClick, onLogoutClick, onMenuClos
     );
 };
 
-// --- Main UserDashboard Component ---
+
 
 const UserDashboard = () => {
     const { user } = useContext(AuthContext);
@@ -1773,8 +1773,8 @@ const UserDashboard = () => {
     const [currentUser, setCurrentUser] = useState(null);
     const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('userTheme') === 'dark');
     const [unreadChatCount, setUnreadChatCount] = useState(0);
-    const [isDropdownOpen, setIsDropdownOpen] = useState(false); // State for dropdown
-    const dropdownRef = useRef(null); // Ref for dropdown to detect outside clicks
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false); 
+    const dropdownRef = useRef(null); 
 
     useEffect(() => {
         const fetchInitialData = async () => {
@@ -1858,7 +1858,7 @@ const UserDashboard = () => {
         return () => window.removeEventListener('hashchange', handleHashChange);
     }, []);
 
-    // Close dropdown when clicking outside
+    
     useEffect(() => {
         const handleClickOutside = (event) => {
             if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -1882,10 +1882,10 @@ const UserDashboard = () => {
         window.location.href = '/login';
     };
 
-    // Function to handle navigation from dropdown
+    
     const handleDropdownNavigation = (page) => {
         window.location.hash = `#/user/${page}`;
-        setIsDropdownOpen(false); // Close dropdown after navigation
+        setIsDropdownOpen(false); 
     };
 
     const renderPage = () => {
