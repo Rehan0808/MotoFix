@@ -1,17 +1,17 @@
-// import React from 'react';
-// import { Wrench } from 'lucide-react';
 
-// const BotAvatar = () => {
-//   return (
-//     <div className="react-chatbot-kit-chat-bot-avatar">
-//       <div className="react-chatbot-kit-chat-bot-avatar-container">
-//         <Wrench size={18} />
-//       </div>
-//     </div>
-//   );
-// };
 
-// export default BotAvatar;
+
+
+
+
+
+
+
+
+
+
+
+
 
 import React from 'react';
 
