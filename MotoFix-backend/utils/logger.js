@@ -2,7 +2,7 @@ const winston = require('winston');
 const path = require('path');
 require('winston-daily-rotate-file');
 
-// Define sensitive fields to be redacted automatically
+
 const redactFields = ['password', 'token', 'newpassword', 'oldpassword', 'secret', 'authorization'];
 
 const redact = (obj) => {
@@ -24,7 +24,7 @@ const redact = (obj) => {
 };
 
 const redactFormat = winston.format((info) => {
-    // Redact top level message if it's an object or string
+    
     if (typeof info.message === 'object') {
         info.message = redact(info.message);
     } else if (typeof info.message === 'string') {
@@ -34,7 +34,7 @@ const redactFormat = winston.format((info) => {
         });
     }
 
-    // Redact other fields in info metadata
+    
     for (const key in info) {
         if (redactFields.includes(key.toLowerCase())) {
             info[key] = '[REDACTED]';
@@ -45,7 +45,7 @@ const redactFormat = winston.format((info) => {
     return info;
 });
 
-// Configure separate transports to enforce strict 3-layer categorization
+
 const accessTransport = new winston.transports.DailyRotateFile({
     filename: 'logs/%DATE%-access.log',
     datePattern: 'YYYY-MM-DD',
@@ -99,7 +99,7 @@ const logger = winston.createLogger({
     ]
 });
 
-// Console logging in development
+
 if (process.env.NODE_ENV !== 'production') {
     logger.add(new winston.transports.Console({
         format: winston.format.combine(
