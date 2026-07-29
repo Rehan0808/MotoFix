@@ -1,12 +1,12 @@
 import React from 'react';
-import './ServiceOptions.css'; // Import the stylesheet
+import './ServiceOptions.css'; 
 
 const ServiceOptions = (props) => {
-    // Check if services are available before trying to map
+    
     const options = (props.services || []).map((service) => ({
-        text: service.name, // Displaying just the name on the button for a cleaner look
+        text: service.name, 
         handler: () => props.actionProvider.handleServiceDetail(service.name),
-        id: service._id || service.name, // Use a unique key
+        id: service._id || service.name, 
     }));
 
     const buttonsMarkup = options.map((option) => (
