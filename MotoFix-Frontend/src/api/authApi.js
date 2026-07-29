@@ -2,7 +2,7 @@ import axios, { API_BASE } from "./api";
 import axiosBase from "axios";
 import { API_HOST, API_BASE_USER } from "../config";
 
-// ── Shared CSRF token fetcher ─────────────────────────────────────────────────────────
+
 let csrfToken = null;
 const MUTATING_METHODS = ['post', 'put', 'patch', 'delete'];
 
@@ -20,7 +20,7 @@ const fetchCsrfToken = async () => {
     }
 };
 
-// Separate instance for /api/user/* routes (security, 2FA, export)
+
 const userApi = axiosBase.create({
     baseURL: API_BASE_USER,
     headers: { 'Content-Type': 'application/json' },
@@ -29,7 +29,7 @@ const userApi = axiosBase.create({
 userApi.interceptors.request.use(async (config) => {
     const token = localStorage.getItem('token');
     if (token) config.headers.Authorization = `Bearer ${token}`;
-    // Attach CSRF token for mutating requests
+    
     if (MUTATING_METHODS.includes(config.method?.toLowerCase())) {
         const csrf = await fetchCsrfToken();
         if (csrf) config.headers['x-csrf-token'] = csrf;
@@ -75,7 +75,7 @@ export const verifyOTPApi = async ({ tempToken, otp }) => {
 
 export const verifyTOTPLoginApi = async ({ tempToken, token }) => {
     try {
-        // TOTP login challenge is under /api/user
+        
         const response = await userApi.post("/2fa/login", { tempToken, token });
         return response;
     } catch (error) {
