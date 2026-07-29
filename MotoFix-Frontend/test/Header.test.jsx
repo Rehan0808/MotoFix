@@ -15,7 +15,7 @@ describe('Header Component', () => {
 
   test('renders all primary navigation links', () => {
     render(<BrowserRouter><Header /></BrowserRouter>);
-    // Use `getAllBy` to handle separate mobile/desktop buttons
+    
     expect(screen.getAllByRole('button', { name: /home/i })[0]).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /services/i })[0]).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /about us/i })[0]).toBeInTheDocument();
