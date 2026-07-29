@@ -25,16 +25,16 @@ const NewBookingPage = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     
-    // Step configuration: 1 = Vehicle, 2 = Service, 3 = Schedule, 4 = Confirm
+    
     const [step, setStep] = useState(1);
     
     const [services, setServices] = useState([]);
     const [selectedService, setSelectedService] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    // Form inputs state
+    
     const [vehicle, setVehicle] = useState({
-        type: 'Motorcycle', // Scooter, Motorcycle, Electric
+        type: 'Motorcycle', 
         make: '',
         model: '',
         year: ''
@@ -61,7 +61,7 @@ const NewBookingPage = () => {
                 const serviceList = data.data || [];
                 setServices(serviceList);
 
-                // Auto-select service if id matches URL param
+                
                 if (id) {
                     const matched = serviceList.find(s => s._id === id);
                     if (matched) {
@@ -88,7 +88,7 @@ const NewBookingPage = () => {
         setSchedule({ ...schedule, [e.target.name]: value });
     };
 
-    // Calculate final billing details
+    
     const servicePrice = selectedService ? selectedService.price : 0;
     const pickupDropoffCost = schedule.requestedPickupDropoff ? 350 : 0; 
     const finalAmount = servicePrice + pickupDropoffCost;
