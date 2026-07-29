@@ -5,7 +5,7 @@ import { toast } from 'react-toastify';
 import { registerUserApi, getCaptchaApi } from '../../api/authApi';
 import TermsModal from '../auth/TermsModals';
 
-// ── Password strength analyser ────────────────────────────────────────────────
+
 const analysePassword = (pwd) => {
   if (!pwd) return { score: 0, label: '', color: '' };
 
@@ -17,7 +17,7 @@ const analysePassword = (pwd) => {
   if (/[0-9]/.test(pwd)) score++;
   if (/[!@#$%^&*(),.?":{}|<>]/.test(pwd)) score++;
 
-  // Normalize to 1–4 tiers
+  
   const tier = score <= 2 ? 1 : score <= 3 ? 2 : score <= 4 ? 3 : 4;
 
   const map = {
@@ -29,7 +29,7 @@ const analysePassword = (pwd) => {
   return { score: tier, ...map[tier] };
 };
 
-// ── Strength meter bar ────────────────────────────────────────────────────────
+
 const PasswordStrengthMeter = ({ password }) => {
   const { score, label, color, segments } = useMemo(() => analysePassword(password), [password]);
 
