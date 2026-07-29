@@ -1,12 +1,12 @@
-/**
- * @file controllers/user/bookingController.js
- * @description Controller for user-facing booking operations.
- *
- * Price Integrity Guarantee:
- *   ALL prices (totalCost, pickupDropoffCost, finalAmount) are computed
- *   SERVER-SIDE from DB records only. The frontend never sends a price.
- *   Any price field in the request body is silently ignored.
- */
+
+
+
+
+
+
+
+
+
 
 const Booking  = require('../../models/Booking');
 const Service  = require('../../models/Service');
@@ -19,17 +19,17 @@ const mongoose = require('mongoose');
 
 const SUCCESS_ICON_URL = 'https://cdn.vectorstock.com/i/500p/20/36/3d-green-check-icon-tick-mark-symbol-vector-56142036.jpg';
 
-// ── Constants ─────────────────────────────────────────────────────────────────
-const LOYALTY_DISCOUNT_RATE     = 0.20;   // 20% discount
-const LOYALTY_POINTS_COST       = 100;    // points required to redeem
+
+const LOYALTY_DISCOUNT_RATE     = 0.20;   
+const LOYALTY_POINTS_COST       = 100;    
 const KHALTI_VERIFY_URL         = 'https://khalti.com/api/v2/payment/verify/';
 const MAX_NOTES_LENGTH          = 500;
 const MAX_ADDRESS_LENGTH        = 300;
 const MAX_BIKE_MODEL_LENGTH     = 100;
-const BOOKING_DAYS_ADVANCE_MAX  = 90;     // can't book more than 90 days ahead
-const PRICE_BOUNDS              = { min: 0, max: 500000 }; // sanity bound on prices in NPR
+const BOOKING_DAYS_ADVANCE_MAX  = 90;     
+const PRICE_BOUNDS              = { min: 0, max: 500000 }; 
 
-// ── Input sanitizers ──────────────────────────────────────────────────────────
+
 const isValidObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
 
 const sanitizeText = (str, maxLen) => {
@@ -56,9 +56,9 @@ const validateCoordinates = (coords) => {
     return !isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
 };
 
-// ── Haversine distance (km) — replaces Math.random() hack ─────────────────────
+
 const haversineDistance = (coord1, coord2) => {
-    const R    = 6371; // Earth radius in km
+    const R    = 6371; 
     const toRad = (deg) => deg * (Math.PI / 180);
     const dLat  = toRad(coord2.lat - coord1.lat);
     const dLon  = toRad(coord2.lng - coord1.lng);
@@ -69,7 +69,7 @@ const haversineDistance = (coord1, coord2) => {
     return parseFloat((R * c).toFixed(2));
 };
 
-// ── Loyalty points award ──────────────────────────────────────────────────────
+
 const awardLoyaltyPoints = async (userId) => {
     const user = await User.findById(userId);
     if (user) {
@@ -81,9 +81,9 @@ const awardLoyaltyPoints = async (userId) => {
     return 0;
 };
 
-// ══════════════════════════════════════════════════════════════════════════════
-// GET USER BOOKINGS
-// ══════════════════════════════════════════════════════════════════════════════
+
+
+
 const getUserBookings = async (req, res) => {
     try {
         const page  = Math.max(1, parseInt(req.query.page) || 1);
@@ -106,7 +106,7 @@ const getUserBookingById = async (req, res) => {
         if (!isValidObjectId(req.params.id)) {
             return res.status(400).json({ success: false, message: 'Invalid booking ID.' });
         }
-        // IDOR protection: filter by customer = logged-in user
+        
         const booking = await Booking.findOne({ _id: req.params.id, customer: req.user._id });
         if (!booking) return res.status(404).json({ success: false, message: 'Booking not found or not authorized.' });
         res.json({ success: true, data: booking });
@@ -137,10 +137,10 @@ const getBookingHistory = async (req, res) => {
     }
 };
 
-// ══════════════════════════════════════════════════════════════════════════════
-// CREATE BOOKING
-// Price is ALWAYS fetched from DB. Frontend price values are ignored.
-// ══════════════════════════════════════════════════════════════════════════════
+
+
+
+
 const createBooking = async (req, res) => {
     const {
         serviceId,
@@ -154,7 +154,7 @@ const createBooking = async (req, res) => {
         dropoffCoordinates
     } = req.body;
 
-    // ── Input validation ───────────────────────────────────────────────────────
+    
     if (!serviceId || !bikeModel || !date) {
         return res.status(400).json({ success: false, message: 'Please provide all required fields: Service, Bike Model, Date.' });
     }
@@ -183,13 +183,13 @@ const createBooking = async (req, res) => {
         if (!service)  return res.status(404).json({ success: false, message: 'Service not found.' });
         if (!workshop) return res.status(500).json({ success: false, message: 'Workshop profile not found.' });
 
-        // ── Price computed entirely on server from DB ──────────────────────────
+        
         let pickupDropoffDistance = 0;
         let pickupDropoffCost     = 0;
-        let finalAmount           = service.price; // ← authoritative DB price
+        let finalAmount           = service.price; 
 
         if (requestedPickupDropoff && workshop.offerPickupDropoff) {
-            // Validate addresses
+            
             const cleanPickup   = sanitizeText(pickupAddress || '', MAX_ADDRESS_LENGTH);
             const cleanDropoff  = sanitizeText(dropoffAddress || '', MAX_ADDRESS_LENGTH);
             if (!cleanPickup || !cleanDropoff) {
@@ -199,13 +199,13 @@ const createBooking = async (req, res) => {
                 return res.status(400).json({ success: false, message: 'Valid pickup/dropoff coordinates are required.' });
             }
 
-            // ── Real distance (Haversine) — not random ──────────────────────────
+            
             pickupDropoffDistance = haversineDistance(pickupCoordinates, dropoffCoordinates);
             const ratePerKm = parseFloat(workshop.pickupDropoffChargePerKm) || 0;
             pickupDropoffCost = parseFloat((pickupDropoffDistance * ratePerKm).toFixed(2));
             finalAmount = parseFloat((service.price + pickupDropoffCost).toFixed(2));
 
-            // Sanity bound
+            
             if (finalAmount < PRICE_BOUNDS.min || finalAmount > PRICE_BOUNDS.max) {
                 return res.status(400).json({ success: false, message: 'Calculated price is out of acceptable range.' });
             }
@@ -221,8 +221,8 @@ const createBooking = async (req, res) => {
             bikeModel:             cleanBikeModel,
             date:                  new Date(date),
             notes:                 cleanNotes,
-            totalCost:             service.price,      // ← from DB
-            finalAmount,                               // ← server-computed
+            totalCost:             service.price,      
+            finalAmount,                               
             status:                'Pending',
             paymentStatus:         'Pending',
             isPaid:                false,
@@ -249,10 +249,10 @@ const createBooking = async (req, res) => {
     }
 };
 
-// ══════════════════════════════════════════════════════════════════════════════
-// UPDATE BOOKING (user can only change service/date/notes/pickup details)
-// Price is ALWAYS re-derived from DB on update.
-// ══════════════════════════════════════════════════════════════════════════════
+
+
+
+
 const updateUserBooking = async (req, res) => {
     try {
         const {
@@ -276,7 +276,7 @@ const updateUserBooking = async (req, res) => {
 
         if (!booking) return res.status(404).json({ success: false, message: 'Booking not found.' });
 
-        // IDOR protection
+        
         if (booking.customer.toString() !== req.user._id.toString()) {
             return res.status(403).json({ success: false, message: 'Not authorized.' });
         }
@@ -285,14 +285,14 @@ const updateUserBooking = async (req, res) => {
         }
         if (!workshop) return res.status(500).json({ success: false, message: 'Workshop profile not found.' });
 
-        // ── Date validation ────────────────────────────────────────────────────
+        
         if (date) {
             const dateCheck = validateBookingDate(date);
             if (!dateCheck.valid) return res.status(400).json({ success: false, message: dateCheck.msg });
             booking.date = new Date(date);
         }
 
-        // ── Bike model & notes ─────────────────────────────────────────────────
+        
         if (bikeModel !== undefined) {
             const cleanBike = sanitizeText(bikeModel, MAX_BIKE_MODEL_LENGTH);
             if (!cleanBike) return res.status(400).json({ success: false, message: 'Bike model contains invalid characters.' });
@@ -302,7 +302,7 @@ const updateUserBooking = async (req, res) => {
             booking.notes = sanitizeText(notes, MAX_NOTES_LENGTH);
         }
 
-        // ── Service change → re-fetch price from DB ────────────────────────────
+        
         if (serviceId && serviceId !== booking.service.toString()) {
             if (!isValidObjectId(serviceId)) {
                 return res.status(400).json({ success: false, message: 'Invalid service ID.' });
@@ -311,10 +311,10 @@ const updateUserBooking = async (req, res) => {
             if (!service) return res.status(404).json({ success: false, message: 'Service not found.' });
             booking.service     = service._id;
             booking.serviceType = service.name;
-            booking.totalCost   = service.price;  // ← price from DB, not from request
+            booking.totalCost   = service.price;  
         }
 
-        // ── Pickup/dropoff recalculation ──────────────────────────────────────
+        
         if (requestedPickupDropoff !== undefined) {
             if (requestedPickupDropoff && workshop.offerPickupDropoff) {
                 const cleanPickup  = sanitizeText(pickupAddress || '', MAX_ADDRESS_LENGTH);
@@ -337,7 +337,7 @@ const updateUserBooking = async (req, res) => {
             } else if (requestedPickupDropoff && !workshop.offerPickupDropoff) {
                 return res.status(400).json({ success: false, message: 'Pickup/Dropoff service is not offered.' });
             } else {
-                // Removing pickup/dropoff
+                
                 booking.requestedPickupDropoff  = false;
                 booking.pickupAddress           = '';
                 booking.dropoffAddress          = '';
@@ -348,7 +348,7 @@ const updateUserBooking = async (req, res) => {
             }
         }
 
-        // ── Recalculate final amount server-side ───────────────────────────────
+        
         const subtotal = booking.totalCost + (booking.pickupDropoffCost || 0);
         if (booking.discountApplied) {
             const discountVal       = parseFloat((subtotal * LOYALTY_DISCOUNT_RATE).toFixed(2));
@@ -372,9 +372,9 @@ const updateUserBooking = async (req, res) => {
     }
 };
 
-// ══════════════════════════════════════════════════════════════════════════════
-// DELETE / CANCEL BOOKING
-// ══════════════════════════════════════════════════════════════════════════════
+
+
+
 const deleteUserBooking = async (req, res) => {
     try {
         if (!isValidObjectId(req.params.id)) {
@@ -384,7 +384,7 @@ const deleteUserBooking = async (req, res) => {
         const booking = await Booking.findById(req.params.id);
         if (!booking) return res.status(404).json({ success: false, message: 'Booking not found.' });
 
-        // IDOR protection
+        
         if (booking.customer.toString() !== req.user._id.toString()) {
             return res.status(403).json({ success: false, message: 'Not authorized.' });
         }
@@ -392,7 +392,7 @@ const deleteUserBooking = async (req, res) => {
             return res.status(400).json({ success: false, message: 'Cannot cancel a paid booking.' });
         }
 
-        // Refund loyalty points if discount was used
+        
         if (booking.discountApplied) {
             const user = await User.findById(req.user._id);
             if (user) {
@@ -409,10 +409,10 @@ const deleteUserBooking = async (req, res) => {
     }
 };
 
-// ══════════════════════════════════════════════════════════════════════════════
-// CONFIRM PAYMENT — COD only
-// Amount is read from DB; frontend cannot inject a price here.
-// ══════════════════════════════════════════════════════════════════════════════
+
+
+
+
 const confirmPayment = async (req, res) => {
     const { paymentMethod } = req.body;
 
@@ -428,7 +428,7 @@ const confirmPayment = async (req, res) => {
         const booking = await Booking.findById(req.params.id).populate('customer', 'fullName email');
         if (!booking) return res.status(404).json({ success: false, message: 'Booking not found.' });
 
-        // IDOR protection
+        
         if (booking.customer._id.toString() !== req.user._id.toString()) {
             return res.status(403).json({ success: false, message: 'Not authorized.' });
         }
@@ -469,12 +469,12 @@ const confirmPayment = async (req, res) => {
     }
 };
 
-// ══════════════════════════════════════════════════════════════════════════════
-// VERIFY KHALTI PAYMENT
-// CRITICAL: expected amount is taken from DB ONLY — frontend amount ignored.
-// ══════════════════════════════════════════════════════════════════════════════
+
+
+
+
 const verifyKhaltiPayment = async (req, res) => {
-    const { token, booking_id } = req.body;  // ← Note: `amount` from frontend is IGNORED
+    const { token, booking_id } = req.body;  
 
     if (!token || !booking_id) {
         return res.status(400).json({ success: false, message: 'Missing token or booking ID.' });
@@ -487,7 +487,7 @@ const verifyKhaltiPayment = async (req, res) => {
         const booking = await Booking.findById(booking_id).populate('customer', 'fullName email');
         if (!booking) return res.status(404).json({ success: false, message: 'Booking not found.' });
 
-        // IDOR protection
+        
         if (booking.customer._id.toString() !== req.user._id.toString()) {
             return res.status(403).json({ success: false, message: 'Not authorized.' });
         }
@@ -495,18 +495,18 @@ const verifyKhaltiPayment = async (req, res) => {
             return res.status(400).json({ success: false, message: 'Booking is already paid.' });
         }
 
-        // ── Expected amount derived from DB only ───────────────────────────────
+        
         const expectedAmountPaisa = Math.round(booking.finalAmount * 100);
 
-        // Send DB-derived amount to Khalti API — NOT the frontend-supplied amount
+        
         const khaltiResponse = await axios.post(
             KHALTI_VERIFY_URL,
-            { token, amount: expectedAmountPaisa },  // ← authoritative DB value
+            { token, amount: expectedAmountPaisa },  
             { headers: { 'Authorization': `Key ${process.env.KHALTI_SECRET_KEY}` } }
         );
 
         if (khaltiResponse.data?.idx) {
-            // Double-check: if Khalti returns amount, validate it matches DB
+            
             if (khaltiResponse.data.amount !== undefined &&
                 parseInt(khaltiResponse.data.amount) !== expectedAmountPaisa) {
                 return res.status(400).json({
@@ -551,26 +551,26 @@ const verifyKhaltiPayment = async (req, res) => {
     }
 };
 
-// ══════════════════════════════════════════════════════════════════════════════
-// APPLY LOYALTY DISCOUNT
-// Discount rate is a server-side constant. Frontend cannot supply a discount %.
-// ══════════════════════════════════════════════════════════════════════════════
+
+
+
+
 const applyLoyaltyDiscount = async (req, res) => {
     if (!isValidObjectId(req.params.id)) {
         return res.status(400).json({ success: false, message: 'Invalid booking ID.' });
     }
 
     try {
-        // Use findOneAndUpdate with $set to prevent race conditions on double-spend
+        
         const booking = await Booking.findOneAndUpdate(
             {
                 _id:              req.params.id,
-                customer:         req.user._id, // IDOR protection built-in
+                customer:         req.user._id, 
                 isPaid:           false,
-                discountApplied:  false         // idempotency: won't apply twice
+                discountApplied:  false         
             },
-            { $set: { discountApplied: true } }, // mark atomically before computing
-            { new: false }                        // get the OLD doc to check points
+            { $set: { discountApplied: true } }, 
+            { new: false }                        
         );
 
         if (!booking) {
@@ -580,10 +580,10 @@ const applyLoyaltyDiscount = async (req, res) => {
             });
         }
 
-        // Check user loyalty points (re-fetch for fresh value)
+        
         const user = await User.findById(req.user._id);
         if (!user || user.loyaltyPoints < LOYALTY_POINTS_COST) {
-            // Rollback the discountApplied flag we set atomically above
+            
             await Booking.findByIdAndUpdate(req.params.id, { $set: { discountApplied: false } });
             return res.status(400).json({
                 success: false,
@@ -591,12 +591,12 @@ const applyLoyaltyDiscount = async (req, res) => {
             });
         }
 
-        // ── Compute discount entirely server-side ──────────────────────────────
+        
         const subtotal      = booking.totalCost + (booking.pickupDropoffCost || 0);
         const discountVal   = parseFloat((subtotal * LOYALTY_DISCOUNT_RATE).toFixed(2));
         const newFinal      = parseFloat((subtotal - discountVal).toFixed(2));
 
-        // Update booking with computed values
+        
         const updatedBooking = await Booking.findByIdAndUpdate(
             req.params.id,
             {
@@ -609,7 +609,7 @@ const applyLoyaltyDiscount = async (req, res) => {
             { new: true }
         );
 
-        // Deduct loyalty points
+        
         user.loyaltyPoints -= LOYALTY_POINTS_COST;
         await user.save();
 
