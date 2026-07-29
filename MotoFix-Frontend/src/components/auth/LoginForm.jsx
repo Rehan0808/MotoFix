@@ -6,7 +6,7 @@ import { loginUserApi, verifyOTPApi, verifyTOTPLoginApi } from '../../api/authAp
 import { Link } from 'react-router-dom';
 import { AuthContext } from '../../auth/AuthContext';
 
-// ── OTP digit input component ──────────────────────────────────────────────────
+
 const OTPInput = ({ value, onChange }) => {
   const digits = (value + '      ').slice(0, 6).split('');
 
@@ -16,7 +16,7 @@ const OTPInput = ({ value, onChange }) => {
       const arr = value.split('');
       arr[idx] = '';
       onChange(arr.join('').replace(/\s/g, ''));
-      // Focus previous
+      
       if (idx > 0) e.target.previousElementSibling?.focus();
       return;
     }
@@ -24,7 +24,7 @@ const OTPInput = ({ value, onChange }) => {
       const arr = value.padEnd(6, ' ').split('');
       arr[idx] = key;
       onChange(arr.join('').replace(/\s/g, ''));
-      // Focus next
+      
       if (idx < 5) e.target.nextElementSibling?.focus();
     }
   };
@@ -56,8 +56,8 @@ export const LoginForm = ({ onSwitch }) => {
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [loading, setLoading] = useState(false);
 
-  // OTP flow state
-  const [stage, setStage] = useState('password'); // 'password' | 'otp' | 'totp'
+  
+  const [stage, setStage] = useState('password'); 
   const [tempToken, setTempToken] = useState('');
   const [otp, setOtp] = useState('');
   const [totpCode, setTotpCode] = useState('');
@@ -66,7 +66,7 @@ export const LoginForm = ({ onSwitch }) => {
     setFormData({ ...formData, [e.target.id]: e.target.value });
   };
 
-  // ── Stage 1: Password submit ─────────────────────────────────────────────────
+  
   const handlePasswordSubmit = async (e) => {
     e.preventDefault();
     if (!formData.email || !formData.password) {
@@ -87,7 +87,7 @@ export const LoginForm = ({ onSwitch }) => {
         setStage('totp');
         toast.info('Enter your 2FA authenticator code.', { autoClose: 4000 });
       } else {
-        // Fallback: direct login (if OTP disabled for some reason)
+        
         login(data.data, data.token);
         toast.success('Login successful!');
       }
@@ -98,7 +98,7 @@ export const LoginForm = ({ onSwitch }) => {
     }
   };
 
-  // ── Stage 2a: Email OTP submit ────────────────────────────────────────────────
+  
   const handleOTPSubmit = async (e) => {
     e.preventDefault();
     if (otp.length < 6) {
@@ -118,7 +118,7 @@ export const LoginForm = ({ onSwitch }) => {
     }
   };
 
-  // ── Stage 2b: TOTP submit ─────────────────────────────────────────────────────
+  
   const handleTOTPSubmit = async (e) => {
     e.preventDefault();
     if (!totpCode || totpCode.length < 6) {
@@ -138,7 +138,7 @@ export const LoginForm = ({ onSwitch }) => {
     }
   };
 
-  // ── Render: OTP verification screen ─────────────────────────────────────────
+  
   if (stage === 'otp') {
     return (
       <>
@@ -191,7 +191,7 @@ export const LoginForm = ({ onSwitch }) => {
     );
   }
 
-  // ── Render: TOTP screen ──────────────────────────────────────────────────────
+  
   if (stage === 'totp') {
     return (
       <>
@@ -254,7 +254,7 @@ export const LoginForm = ({ onSwitch }) => {
     );
   }
 
-  // ── Render: Password stage ───────────────────────────────────────────────────
+  
   return (
     <>
       <div className="mb-7">
