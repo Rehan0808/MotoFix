@@ -8,44 +8,44 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // ── Cream Backgrounds ──────────────────────────────
+        
         cream: {
-          50:  '#FDFDF8',  // page background (lightest)
-          100: '#FAF9F2',  // primary background
-          200: '#F5F3E7',  // section alternate
-          300: '#EDE9D5',  // borders / dividers
-          400: '#D9D3B8',  // muted borders
-          500: '#B8B097',  // placeholder text
+          50:  '#FDFDF8',  
+          100: '#FAF9F2',  
+          200: '#F5F3E7',  
+          300: '#EDE9D5',  
+          400: '#D9D3B8',  
+          500: '#B8B097',  
         },
-        // ── Deep Black ────────────────────────────────────
+        
         ink: {
-          950: '#06060A',  // darkest — sidebars / hero overlays
-          900: '#0D0D14',  // navbar, sidebar bg
-          800: '#141420',  // card surfaces in dark sections
-          700: '#1E1E2E',  // elevated cards (dark)
-          600: '#2A2A3E',  // dark borders
-          500: '#3A3A52',  // muted dark element
-          400: '#5A5A78',  // dark secondary text
-          300: '#8080A0',  // dark tertiary
-          200: '#B0B0C8',  // dark muted primary text
-          100: '#E0E0EC',  // near-white text on dark
-          50:  '#F5F5FA',  // white text on dark
+          950: '#06060A',  
+          900: '#0D0D14',  
+          800: '#141420',  
+          700: '#1E1E2E',  
+          600: '#2A2A3E',  
+          500: '#3A3A52',  
+          400: '#5A5A78',  
+          300: '#8080A0',  
+          200: '#B0B0C8',  
+          100: '#E0E0EC',  
+          50:  '#F5F5FA',  
         },
-        // ── Brand Yellow ──────────────────────────────────
+        
         yellow: {
           DEFAULT: '#F5C000',
           50:  '#FFFBEB',
           100: '#FFF3C0',
           200: '#FFE066',
           300: '#FFCC00',
-          400: '#F5C000',   // ← primary brand yellow
-          500: '#E6B000',   // hover / pressed
-          600: '#CC9A00',   // dark variant
-          700: '#A37A00',   // very dark
+          400: '#F5C000',   
+          500: '#E6B000',   
+          600: '#CC9A00',   
+          700: '#A37A00',   
           800: '#7A5A00',
           900: '#523C00',
         },
-        // ── Semantic aliases for components ───────────────
+        
         brand: {
           DEFAULT: '#F5C000',
           light:   '#FFFBEB',
@@ -54,7 +54,7 @@ module.exports = {
           muted:   'rgba(245,192,0,0.15)',
           glow:    'rgba(245,192,0,0.25)',
         },
-        // ── Legacy tokens (mapped to new palette) ─────────
+        
         garage: {
           950: '#06060A',
           900: '#0D0D14',
@@ -77,7 +77,7 @@ module.exports = {
           100: '#FFF8DC',
         },
         chrome: {
-          500: '#1A1A28',   // primary dark text (on cream bg)
+          500: '#1A1A28',   
           400: '#3A3A52',
           300: '#5A5A78',
         },
