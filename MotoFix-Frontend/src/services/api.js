@@ -6,9 +6,9 @@ const API_BASE = API_HOST;
 
 let csrfTokenCache = null;
 
-// This function now ALWAYS returns the raw Response object on success.
+
 export const apiFetchUser = async (endpoint, options = {}) => {
-    // 1. Fetch CSRF token for mutating requests
+    
     if (options.method && !['GET', 'HEAD', 'OPTIONS'].includes(options.method.toUpperCase())) {
         if (!csrfTokenCache) {
             try {
@@ -42,7 +42,7 @@ export const apiFetchUser = async (endpoint, options = {}) => {
     const response = await fetch(`${API_BASE_URL_USER}${endpoint}`, fetchOptions);
 
     if (!response.ok) {
-        if (response.status === 403) csrfTokenCache = null; // reset if invalid
+        if (response.status === 403) csrfTokenCache = null; 
         let errorData = {};
         try {
             errorData = await response.json();
@@ -50,5 +50,5 @@ export const apiFetchUser = async (endpoint, options = {}) => {
         throw new Error(errorData.message || 'An API error occurred.');
     }
 
-    return response; // ALWAYS return the response object
+    return response; 
 };
