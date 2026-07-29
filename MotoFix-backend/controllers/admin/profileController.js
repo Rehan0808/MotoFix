@@ -12,8 +12,8 @@ exports.getProfile = async (req, res) => {
                 email: 'admin@motofix.com',
                 phone: '9988776655',
                 address: '123, Main Street, Auto Nagar, Delhi, India',
-                offerPickupDropoff: false, // Default to false
-                pickupDropoffChargePerKm: 0 // Default to 0
+                offerPickupDropoff: false, 
+                pickupDropoffChargePerKm: 0 
             });
             await defaultProfile.save();
             return res.status(200).json({ success: true, data: defaultProfile });
@@ -34,7 +34,7 @@ exports.updateProfile = async (req, res) => {
         const updateData = { ...req.body };
 
         if (updateData.offerPickupDropoff !== undefined) {
-            updateData.offerPickupDropoff = updateData.offerPickupDropoff === 'true'; // Convert string to boolean if from form
+            updateData.offerPickupDropoff = updateData.offerPickupDropoff === 'true'; 
         }
         if (updateData.pickupDropoffChargePerKm !== undefined) {
             updateData.pickupDropoffChargePerKm = parseFloat(updateData.pickupDropoffChargePerKm);
