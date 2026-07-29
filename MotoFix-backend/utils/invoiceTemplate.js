@@ -1,33 +1,33 @@
-// backend/utils/getInvoiceHTML.js
+
 
 const getInvoiceHTML = (booking, workshop) => {
-    // Defensive Programming: Create "safe" objects to avoid errors
+    
     const safeBooking = booking || {};
     const safeWorkshop = workshop || {};
     const safeCustomer = safeBooking.customer || {};
 
-    // Safely calculate costs with fallbacks to 0
+    
     const serviceCost = safeBooking.totalCost ?? 0;
     const pickupDropoffCost = safeBooking.requestedPickupDropoff ? (safeBooking.pickupDropoffCost ?? 0) : 0;
     const subtotalBeforeDiscount = serviceCost + pickupDropoffCost;
     const discount = safeBooking.discountAmount ?? 0;
     const grandTotal = safeBooking.finalAmount ?? 0;
 
-    // Format dates safely
+    
     const invoiceDate = new Date().toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' });
     const serviceDate = safeBooking.date 
         ? new Date(safeBooking.date).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })
         : 'N/A';
 
-    // Safely handle the PAID stamp text
+    
     const paymentMethodText = safeBooking.isPaid && safeBooking.paymentMethod
         ? `PAID via ${safeBooking.paymentMethod.toUpperCase()}`
         : (safeBooking.isPaid ? 'PAID' : '');
     
-    // Fallback logo in case the primary one fails
+    
     const logoUrl = 'https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/22aff172-b276-441f-bcf5-c02c648871ce.png';
 
-    // Return the robust HTML template
+    
     return `
     <!DOCTYPE html>
     <html lang="en">
@@ -161,5 +161,5 @@ const getInvoiceHTML = (booking, workshop) => {
     </html>`;
 };
 
-// This is the crucial part for Node.js
+
 module.exports = getInvoiceHTML; 
