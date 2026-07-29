@@ -1,37 +1,37 @@
-// motofix-frontend/src/components/admin/Chat.jsx
+
 
 import React, { useState, useEffect, useRef } from 'react';
 import io from 'socket.io-client';
-import './Chat.css'; // We'll create this CSS file for styling
+import './Chat.css'; 
 
-// 💡 Connect to your backend server
-const socket = io.connect("http://192.168.1.100:5050"); // Use your backend's URL
+
+const socket = io.connect("http://192.168.1.100:5050"); 
 
 function Chat() {
   const [currentMessage, setCurrentMessage] = useState("");
   const [messageList, setMessageList] = useState([]);
   
-  // You can later expand this to manage multiple user chats
-  // For now, all users and admins will join the "support_room"
+  
+  
   const room = "general_support_room";
   const chatBodyRef = useRef(null);
 
   useEffect(() => {
-    // Join the chat room as Admin
+    
     socket.emit("join_room", room);
 
-    // Listener for incoming messages
+    
     const messageListener = (data) => {
       setMessageList((list) => [...list, data]);
     };
     socket.on("receive_message", messageListener);
 
-    // Cleanup listener on component unmount
+    
     return () => socket.off("receive_message", messageListener);
   }, []);
 
   useEffect(() => {
-    // Auto-scroll to the bottom of the chat
+    
     chatBodyRef.current?.scrollTo(0, chatBodyRef.current.scrollHeight);
   }, [messageList]);
 
@@ -39,12 +39,12 @@ function Chat() {
     if (currentMessage.trim() !== "") {
       const messageData = {
         room: room,
-        author: "Admin", // Or get admin name from user context
+        author: "Admin", 
         message: currentMessage,
       };
 
       await socket.emit("send_message", messageData);
-      // Add message to our own list immediately
+      
       setMessageList((list) => [...list, messageData]); 
       setCurrentMessage("");
     }
