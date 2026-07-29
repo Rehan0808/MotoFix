@@ -8,24 +8,24 @@ import { LoginForm } from '../src/components/auth/LoginForm.jsx';
 import { SignupForm } from '../src/components/auth/SignupForm.jsx';
 import { loginUserApi, registerUserApi } from '../src/api/authApi.js';
 
-// --- Mocks ---
+
 const mockLogin = vi.fn();
 const mockOnSwitch = vi.fn();
 
-// This is the correct way to mock the react-toastify library
+
 vi.mock('react-toastify', () => ({
   toast: {
     error: vi.fn(),
     success: vi.fn(),
   },
 }));
-// Mock the API module
+
 vi.mock('../src/api/authApi.js', () => ({
   loginUserApi: vi.fn(),
   registerUserApi: vi.fn(),
 }));
 
-// We need to import toast *after* the mock is defined.
+
 import { toast } from 'react-toastify';
 
 
