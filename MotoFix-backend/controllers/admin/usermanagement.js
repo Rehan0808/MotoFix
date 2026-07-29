@@ -42,7 +42,7 @@ exports.getUsers = async (req, res) => {
 };
 
 
-// --- UNCHANGED FUNCTIONS ---
+
 exports.createUser = async (req, res) => {
     const { fullName, email, password, role, phone } = req.body;
     if (!fullName || !email || !password) {
@@ -64,7 +64,7 @@ exports.createUser = async (req, res) => {
             fullName,
             email,
             password: hashedPassword,
-            role: role || 'user', // Default role to 'user'
+            role: role || 'user', 
             phone: phone || " "
         });
         await newUser.save();
@@ -119,7 +119,7 @@ exports.deleteOneUser = async (req, res) => {
         if (!user) {
             return res.status(404).json({ success: false, message: "User not found." });
         }
-        // Cascade delete bookings belonging to this user
+        
         await Booking.deleteMany({ customer: req.params.id });
 
         res.status(200).json({ success: true, message: "User deleted successfully." });
