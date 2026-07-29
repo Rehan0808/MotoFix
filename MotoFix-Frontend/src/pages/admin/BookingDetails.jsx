@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import api from '../../api/api'; // Your configured Axios instance
-import { MapPin } from 'lucide-react'; // Import the MapPin icon
+import api from '../../api/api'; 
+import { MapPin } from 'lucide-react'; 
 
 const BookingDetails = () => {
     const { id } = useParams();
@@ -12,7 +12,7 @@ const BookingDetails = () => {
     useEffect(() => {
         const fetchBooking = async () => {
             try {
-                // This API call now receives the address in the customer object
+                
                 const response = await api.get(`/admin/bookings/${id}`);
                 setBooking(response.data.data);
             } catch (err) {
@@ -41,7 +41,7 @@ const BookingDetails = () => {
         return <div className="text-center mt-10">Booking not found.</div>;
     }
 
-    // Helper to determine status color
+    
     const getStatusColor = (status) => {
         switch (status) {
             case 'Completed': return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300';
