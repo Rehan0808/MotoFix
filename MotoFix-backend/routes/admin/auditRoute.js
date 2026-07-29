@@ -1,20 +1,20 @@
-// routes/admin/auditRoute.js
+
 const express = require('express');
 const router = express.Router();
 const AuditLog = require('../../models/AuditLog');
 const { authenticateUser, isSuperAdmin } = require('../../middlewares/authorizedUser');
 
-/**
- * GET /api/admin/audit-logs
- * Query params:
- *   page     (default 1)
- *   limit    (default 20, max 100)
- *   action   (filter by action)
- *   status   (filter by status: success | failure | warning)
- *   userId   (filter by specific user)
- *   from     (ISO date start)
- *   to       (ISO date end)
- */
+
+
+
+
+
+
+
+
+
+
+
 router.get('/', authenticateUser, isSuperAdmin, async (req, res) => {
     try {
         const page   = Math.max(1, parseInt(req.query.page) || 1);
@@ -57,16 +57,16 @@ router.get('/', authenticateUser, isSuperAdmin, async (req, res) => {
     }
 });
 
-/**
- * GET /api/admin/audit-logs/stats
- * Returns aggregated counts by action for dashboard display
- */
+
+
+
+
 router.get('/stats', authenticateUser, isSuperAdmin, async (req, res) => {
     try {
         const stats = await AuditLog.aggregate([
             {
                 $match: {
-                    createdAt: { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } // last 7 days
+                    createdAt: { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } 
                 }
             },
             {
