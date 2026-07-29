@@ -34,17 +34,17 @@ export const Header = () => {
   const isLoginPage   = location.pathname === '/login';
   const isSignupView  = location.pathname === '/login' && location.hash === '#/signup';
 
-  // Sticky scroll effect
+  
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close mobile menu on route change
+  
   useEffect(() => setIsMenuOpen(false), [location]);
 
-  // Smooth scroll helper
+  
   const handleNavigation = (sectionId) => {
     const targetPath = sectionId ? `/#${sectionId}` : '/';
     if (location.pathname !== '/' || location.hash !== `#${sectionId}`) {
