@@ -68,27 +68,27 @@ const seedDB = async () => {
     });
     console.log("Connected to MongoDB!");
 
-    // Clear existing services
+    
     await Service.deleteMany({});
     console.log("Existing services cleared!");
 
-    // Seed new services
+    
     await Service.insertMany(services);
     console.log("Successfully seeded mock services!");
 
-    // Clear existing workshops
+    
     await Workshop.deleteMany({});
     console.log("Existing workshops cleared!");
 
-    // Seed new workshop profile
+    
     await Workshop.create(defaultWorkshop);
     console.log("Successfully seeded mock workshop profile!");
 
-    // Clear existing users
+    
     await User.deleteMany({});
     console.log("Existing users cleared!");
 
-    // Hash passwords
+    
     const hashedPassword = await bcrypt.hash("password123", 10);
 
     const users = [
@@ -121,7 +121,7 @@ const seedDB = async () => {
       }
     ];
 
-    // Seed users
+    
     await User.insertMany(users);
     console.log("Successfully seeded mock users (Admin & Rider)!");
 
