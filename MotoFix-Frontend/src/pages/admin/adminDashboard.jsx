@@ -1,14 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { Plus, Edit, Trash2, Search, Users, Wrench, DollarSign, List, User, LogOut, Menu, X, Sun, Moon, Camera, AlertTriangle, ArrowLeft, MapPin, ChevronLeft, ChevronRight, MessageSquare, Send, Inbox, Paperclip, FileText, XCircle, Star, MessageCircle as ReviewIcon, ChevronDown } from 'lucide-react'; // Import ChevronDown
+import { Plus, Edit, Trash2, Search, Users, Wrench, DollarSign, List, User, LogOut, Menu, X, Sun, Moon, Camera, AlertTriangle, ArrowLeft, MapPin, ChevronLeft, ChevronRight, MessageSquare, Send, Inbox, Paperclip, FileText, XCircle, Star, MessageCircle as ReviewIcon, ChevronDown } from 'lucide-react'; 
 import { toast } from 'react-toastify';
 import io from 'socket.io-client';
-import GeminiChatbot from '../../components/GeminiChatbot'; // Import the Gemini AI Chatbot component
+import GeminiChatbot from '../../components/GeminiChatbot'; 
 
 const API_BASE_URL = "http://192.168.1.100:5050/api/admin";
 const socket = io.connect("http://192.168.1.100:5050");
 
-// API fetch utility
+
 const apiFetch = async (endpoint, options = {}) => {
     const headers = {
         'Authorization': `Bearer ${localStorage.getItem('token')}`,
@@ -25,9 +25,9 @@ const apiFetch = async (endpoint, options = {}) => {
     return response;
 };
 
-// --- START: Helper & Shared Components ---
 
-// StarRating Helper Component
+
+
 const StarRating = ({ rating = 0 }) => {
     return (
         <div className="flex items-center gap-1">
@@ -133,12 +133,12 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
         </div>
     );
 };
-// --- END: Helper & Shared Components ---
 
 
-// --- START: Page Specific Components ---
 
-// NEW COMPONENT - ReviewsModal
+
+
+
 const ReviewsModal = ({ isOpen, onClose, serviceId }) => {
     const [service, setService] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
@@ -235,15 +235,15 @@ const AdminChatPage = () => {
             const isChatActive = activeConversation?._id === roomUserId;
             const isFromAdmin = data.authorId === 'admin_user';
 
-            // if (isChatActive) {
-            //     setMessages((prev) => [...prev, data]);
-            // }
+            
+            
+            
 
 
             if (isFromAdmin && isChatActive) {
-            // We only need to update the conversation list, not the active messages.
+            
             } else if (isChatActive) {
-                // Add message to the active chat window only if it's from the user.
+                
                 setMessages((prev) => [...prev, data]);
             }
 
@@ -683,15 +683,15 @@ const BookingsPage = () => {
 };
 
 
-import { FileText as DownloadIcon } from 'lucide-react'; // Using FileText as a download icon
+import { FileText as DownloadIcon } from 'lucide-react'; 
 
-// NOTE: Your other imports like Card, StatusBadge, Button, and apiFetch are assumed to be here.
+
 
 const BookingDetailsPage = ({ bookingId }) => {
     const [booking, setBooking] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    // --- NEW: State to manage the download button's loading status ---
+    
     const [isDownloading, setIsDownloading] = useState(false);
 
     useEffect(() => {
@@ -713,30 +713,30 @@ const BookingDetailsPage = ({ bookingId }) => {
         }
     }, [bookingId]);
 
-    // --- NEW: Handler to download the PDF invoice securely ---
+    
     const handleDownloadInvoice = async () => {
         setIsDownloading(true);
         toast.info('Generating your invoice...');
         try {
-            // Use the existing apiFetch which includes the auth token in the headers
+            
             const response = await apiFetch(`/bookings/${booking._id}/invoice`);
             
-            // Get the response as a binary object (a "blob")
+            
             const blob = await response.blob();
             
-            // Create a temporary URL for the blob object
+            
             const url = window.URL.createObjectURL(blob);
             
-            // Create a temporary link element to trigger the download
+            
             const link = document.createElement('a');
             link.href = url;
-            link.setAttribute('download', `invoice-${booking._id}.pdf`); // Set the filename
+            link.setAttribute('download', `invoice-${booking._id}.pdf`); 
             document.body.appendChild(link);
             
-            // Programmatically click the link to start the download
+            
             link.click();
             
-            // Clean up by removing the temporary link and URL
+            
             link.parentNode.removeChild(link);
             window.URL.revokeObjectURL(url);
 
@@ -968,14 +968,14 @@ const ProfilePage = ({ currentUser, setCurrentUser }) => {
         const formData = new FormData();
         Object.keys(profile).forEach(key => { 
             if (key === 'newProfilePicture' || key === 'profilePictureUrl') return;
-            // Handle boolean specifically for offerPickupDropoff
+            
             if (key === 'offerPickupDropoff') {
                 formData.append(key, profile[key] ? 'true' : 'false');
             } else if (key === 'pickupDropoffChargePerKm' && !profile.offerPickupDropoff) {
-                // If pickup/dropoff is not offered, ensure charge is sent as 0
+                
                 formData.append(key, '0');
             }
-            else if (profile[key] !== null && profile[key] !== undefined) { // Check for undefined as well
+            else if (profile[key] !== null && profile[key] !== undefined) { 
                 formData.append(key, profile[key]); 
             } 
         });
@@ -1187,7 +1187,7 @@ const ServiceFormModal = ({ isOpen, onClose, onSave, service }) => {
     );
 };
 
-// UPDATED SERVICES PAGE
+
 const ServicesPage = () => {
     const [services, setServices] = useState([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -1197,7 +1197,7 @@ const ServicesPage = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(0);
     
-    // NEW STATE FOR REVIEWS MODAL
+    
     const [isReviewModalOpen, setReviewModalOpen] = useState(false);
     const [selectedServiceId, setSelectedServiceId] = useState(null);
     
@@ -1218,7 +1218,7 @@ const ServicesPage = () => {
     const handleEdit = (service) => { setEditingService(service); setIsModalOpen(true); };
     const handleDeleteClick = (id) => { setItemToDelete(id); setConfirmOpen(true); };
     
-    // NEW FUNCTION TO OPEN REVIEWS MODAL
+    
     const handleViewReviews = (serviceId) => {
         setSelectedServiceId(serviceId);
         setReviewModalOpen(true);
@@ -1372,14 +1372,14 @@ const AdminDashboard = () => {
     const [currentUser, setCurrentUser] = useState({ ownerName: 'Admin', workshopName: '' });
     const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('adminTheme') === 'dark');
     const [totalUnreadCount, setTotalUnreadCount] = useState(0);
-    const [isDropdownOpen, setIsDropdownOpen] = useState(false); // State for dropdown
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false); 
 
     const handleLogoutConfirm = () => { localStorage.clear(); window.location.href = '/'; };
 
-    // Function to handle navigation from dropdown
+    
     const handleDropdownNavigation = (page) => {
         window.location.hash = `#/admin/${page}`;
-        setIsDropdownOpen(false); // Close dropdown after navigation
+        setIsDropdownOpen(false); 
     };
 
     useEffect(() => {
@@ -1426,7 +1426,7 @@ const AdminDashboard = () => {
         return () => window.removeEventListener('hashchange', handleHashChange);
     }, []);
 
-    // Close dropdown when clicking outside
+    
     const dropdownRef = useRef(null);
     useEffect(() => {
         const handleClickOutside = (event) => {
