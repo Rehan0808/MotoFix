@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 import { X, ThumbsUp } from 'lucide-react';
-import StarRating from './StarRating'; // We will create this component next
+import StarRating from './StarRating'; 
 
 const API_BASE_URL_REVIEWS = "http://192.168.1.100:5050/api/reviews";
 
@@ -43,8 +43,8 @@ const ReviewModal = ({ isOpen, onClose, booking, onReviewSubmitted }) => {
         try {
             await apiSubmitReview(booking._id, { rating, comment });
             toast.success("Thank you for your review!");
-            onReviewSubmitted(); // This will trigger a refresh on the bookings page
-            onClose(); // Close the modal
+            onReviewSubmitted(); 
+            onClose(); 
         } catch (error) {
             toast.error(error.message);
         } finally {
