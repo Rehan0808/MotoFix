@@ -1,4 +1,4 @@
-// controllers/esewaController.js
+
 const crypto = require('crypto');
 const fetch = require('node-fetch');
 const Booking = require('../models/Booking');
@@ -81,7 +81,7 @@ const verifyEsewaPayment = async (req, res) => {
             return res.status(200).json({ success: true, message: 'Payment was already verified.' });
         }
 
-        // Prevent payment tampering by validating expected amount matches eSewa verified amount
+        
         const expectedAmount = parseFloat(booking.finalAmount);
         const verifiedAmount = parseFloat(decodedData.total_amount);
         if (Math.abs(verifiedAmount - expectedAmount) > 0.01) {
@@ -94,7 +94,7 @@ const verifyEsewaPayment = async (req, res) => {
         const verificationResponse = await response.json();
 
         if (verificationResponse.status === 'COMPLETE') {
-            // Double check amount returned from eSewa verification API status check
+            
             const verifiedApiAmount = parseFloat(verificationResponse.total_amount);
             if (Math.abs(verifiedApiAmount - expectedAmount) > 0.01) {
                 return res.status(400).json({ success: false, message: 'Payment tampering detected: Verified API amount mismatch.' });
