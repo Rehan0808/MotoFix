@@ -42,7 +42,7 @@ const UserBookingsPage = () => {
             await apiFetchUser(`/bookings/${bookingToDelete}`, { method: 'DELETE' });
             toast.success('Booking cancelled successfully.');
             setBookingToDelete(null);
-            fetchBookings(currentPage); // Refresh the list
+            fetchBookings(currentPage); 
         } catch (error) {
             toast.error(error.message || "Failed to cancel booking.");
         }
