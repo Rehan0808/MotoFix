@@ -1,18 +1,18 @@
-/**
- * @file utils/sendEmail.js
- * @description Email sending utility using Nodemailer.
- */
+
+
+
+
 
 const nodemailer = require('nodemailer');
 
-/**
- * Sends an email using Nodemailer with a Gmail account.
- * @param {string} to - The recipient's email address.
- * @param {string} subject - The subject line of the email.
- * @param {string} html - The HTML body of the email.
- * @param {Array} [attachments=[]] - An array of attachment objects for Nodemailer.
- * @returns {Promise<boolean>} - A promise that resolves to true if the email is sent successfully, otherwise false.
- */
+
+
+
+
+
+
+
+
 const sendEmail = async (to, subject, html, attachments = []) => {
   const transporter = nodemailer.createTransport({
     service: 'gmail',
