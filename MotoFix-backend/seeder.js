@@ -49,7 +49,7 @@ const services = [
 ];
 
 const defaultWorkshop = {
-  ownerName: "Dipendra MotoFix",
+  ownerName: "MotoFix Admin",
   workshopName: "MotoFix Premium Garage & Workshop",
   email: "admin@motofix.com",
   phone: "+977-9876543210",
@@ -111,7 +111,7 @@ const seedDB = async () => {
         loyaltyPoints: 0
       },
       {
-        fullName: "Dipendra Rider",
+        fullName: "John Rider",
         email: "user@motofix.com",
         password: hashedPassword,
         role: "normal",

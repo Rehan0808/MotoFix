@@ -77,13 +77,13 @@ Cross-Site Request Forgery (CSRF) allows malicious websites visited by an authen
 ### **How It Works**
 We use the **Double-Submit Cookie Pattern** implemented via `csrf-csrf` (v4):
 1. **Token Generation (`GET /api/auth/csrf-token`):** The server generates a cryptographic CSRF secret, sets a signed `HttpOnly` cookie (`x-csrf-secret`), and returns the CSRF token in the JSON body.
-2. **Frontend Interceptor:** The React frontend (Axios interceptor in [`api.js`](file:///Users/dipendra/mern/MotoFix/MotoFix-Frontend/src/api/api.js)) fetches the token on application load, caches it in memory, and automatically attaches it as an `X-CSRF-Token` HTTP header on all state-changing requests (`POST`, `PUT`, `PATCH`, `DELETE`).
-3. **Server Validation:** The backend middleware ([`middlewares/csrfProtection.js`](file:///Users/dipendra/mern/MotoFix/MotoFix-backend/middlewares/csrfProtection.js)) verifies that the token in the `X-CSRF-Token` header matches the signed cookie. Since cross-origin attackers cannot read cookies due to the **Same-Origin Policy (SOP)**, forged requests fail with `403 Forbidden`.
+2. **Frontend Interceptor:** The React frontend (Axios interceptor in [`api.js`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-Frontend/src/api/api.js)) fetches the token on application load, caches it in memory, and automatically attaches it as an `X-CSRF-Token` HTTP header on all state-changing requests (`POST`, `PUT`, `PATCH`, `DELETE`).
+3. **Server Validation:** The backend middleware ([`middlewares/csrfProtection.js`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-backend/middlewares/csrfProtection.js)) verifies that the token in the `X-CSRF-Token` header matches the signed cookie. Since cross-origin attackers cannot read cookies due to the **Same-Origin Policy (SOP)**, forged requests fail with `403 Forbidden`.
 
 ### **Code Architecture**
-- **Middleware:** [`middlewares/csrfProtection.js`](file:///Users/dipendra/mern/MotoFix/MotoFix-backend/middlewares/csrfProtection.js)
-- **Endpoint:** `GET /api/auth/csrf-token` registered in [`index.js`](file:///Users/dipendra/mern/MotoFix/MotoFix-backend/index.js)
-- **Frontend Interceptor:** [`src/api/api.js`](file:///Users/dipendra/mern/MotoFix/MotoFix-Frontend/src/api/api.js) and [`src/api/authApi.js`](file:///Users/dipendra/mern/MotoFix/MotoFix-Frontend/src/api/authApi.js)
+- **Middleware:** [`middlewares/csrfProtection.js`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-backend/middlewares/csrfProtection.js)
+- **Endpoint:** `GET /api/auth/csrf-token` registered in [`index.js`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-backend/index.js)
+- **Frontend Interceptor:** [`src/api/api.js`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-Frontend/src/api/api.js) and [`src/api/authApi.js`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-Frontend/src/api/authApi.js)
 
 ---
 
@@ -93,17 +93,17 @@ We use the **Double-Submit Cookie Pattern** implemented via `csrf-csrf` (v4):
 If an attacker manages to steal a user's JWT token (via XSS, network interception, or local storage extraction), they can use it from anywhere. Standard JWT verification only checks signature and expiration, not client identity.
 
 ### **How It Works**
-1. **Capture on Login:** Upon successful authentication in [`controllers/userController.js`](file:///Users/dipendra/mern/MotoFix/MotoFix-backend/controllers/userController.js), [`captureFingerprint()`](file:///Users/dipendra/mern/MotoFix/MotoFix-backend/middlewares/fingerprintGuard.js) calculates a SHA-256 hash of client identity headers (`User-Agent` + `Accept-Language`) and stores it in the database (`user.sessionFingerprint`).
-2. **Validation on Every Protected Request:** When `authorizedUser` processes an authenticated request, [`fingerprintGuard`](file:///Users/dipendra/mern/MotoFix/MotoFix-backend/middlewares/fingerprintGuard.js) recalculates the fingerprint of the incoming request and compares it to `user.sessionFingerprint`.
+1. **Capture on Login:** Upon successful authentication in [`controllers/userController.js`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-backend/controllers/userController.js), [`captureFingerprint()`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-backend/middlewares/fingerprintGuard.js) calculates a SHA-256 hash of client identity headers (`User-Agent` + `Accept-Language`) and stores it in the database (`user.sessionFingerprint`).
+2. **Validation on Every Protected Request:** When `authorizedUser` processes an authenticated request, [`fingerprintGuard`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-backend/middlewares/fingerprintGuard.js) recalculates the fingerprint of the incoming request and compares it to `user.sessionFingerprint`.
 3. **Mismatch Detection:** If an attacker sends a stolen JWT from a different browser or automated script (e.g., Python `requests`, curl, or a different browser), the fingerprint hash mismatches. The server blocks the request with `401 Unauthorized`:
    ```json
    { "success": false, "message": "Session context changed. Please log in again." }
    ```
 
 ### **Code Architecture**
-- **Middleware:** [`middlewares/fingerprintGuard.js`](file:///Users/dipendra/mern/MotoFix/MotoFix-backend/middlewares/fingerprintGuard.js)
-- **User Schema Field:** `sessionFingerprint` in [`models/User.js`](file:///Users/dipendra/mern/MotoFix/MotoFix-backend/models/User.js)
-- **Integration:** Auth middleware [`middlewares/authorizedUser.js`](file:///Users/dipendra/mern/MotoFix/MotoFix-backend/middlewares/authorizedUser.js) and Login Controller [`controllers/userController.js`](file:///Users/dipendra/mern/MotoFix/MotoFix-backend/controllers/userController.js)
+- **Middleware:** [`middlewares/fingerprintGuard.js`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-backend/middlewares/fingerprintGuard.js)
+- **User Schema Field:** `sessionFingerprint` in [`models/User.js`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-backend/models/User.js)
+- **Integration:** Auth middleware [`middlewares/authorizedUser.js`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-backend/middlewares/authorizedUser.js) and Login Controller [`controllers/userController.js`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-backend/controllers/userController.js)
 
 ---
 
@@ -119,12 +119,12 @@ Even if the database server is compromised, leaked via a DB dump, or accessed by
 4. **Mongoose Hooks:**
    - `pre('save')` / `pre('findOneAndUpdate')`: Automatically encrypts fields (`User.phone`, `User.address`, `Booking.pickupAddress`, `Booking.dropoffAddress`) right before saving to MongoDB.
    - `post('find')` / `post('findOne')`: Automatically decrypts fields back to plain text when requested by the backend application.
-5. **Database Migration Script:** A CLI script ([`scripts/migrateEncryptFields.js`](file:///Users/dipendra/mern/MotoFix/MotoFix-backend/scripts/migrateEncryptFields.js)) encrypts pre-existing unencrypted legacy database documents.
+5. **Database Migration Script:** A CLI script ([`scripts/migrateEncryptFields.js`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-backend/scripts/migrateEncryptFields.js)) encrypts pre-existing unencrypted legacy database documents.
 
 ### **Code Architecture**
-- **Helper Utility:** [`utils/fieldEncryption.js`](file:///Users/dipendra/mern/MotoFix/MotoFix-backend/utils/fieldEncryption.js)
-- **Mongoose Models:** [`models/User.js`](file:///Users/dipendra/mern/MotoFix/MotoFix-backend/models/User.js) and [`models/Booking.js`](file:///Users/dipendra/mern/MotoFix/MotoFix-backend/models/Booking.js)
-- **CLI Migration:** [`scripts/migrateEncryptFields.js`](file:///Users/dipendra/mern/MotoFix/MotoFix-backend/scripts/migrateEncryptFields.js)
+- **Helper Utility:** [`utils/fieldEncryption.js`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-backend/utils/fieldEncryption.js)
+- **Mongoose Models:** [`models/User.js`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-backend/models/User.js) and [`models/Booking.js`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-backend/models/Booking.js)
+- **CLI Migration:** [`scripts/migrateEncryptFields.js`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-backend/scripts/migrateEncryptFields.js)
 
 ---
 
@@ -145,8 +145,8 @@ To inspect all incoming traffic at the perimeter before it reaches controllers o
 If an unexpected error occurs within the WAF parsing logic, it logs a warning to Winston and allows the request to continue (`fail-open`), ensuring zero downtime or application crashes.
 
 ### **Code Architecture**
-- **Middleware:** [`middlewares/waf.js`](file:///Users/dipendra/mern/MotoFix/MotoFix-backend/middlewares/waf.js)
-- **Registration:** Mounted in [`index.js`](file:///Users/dipendra/mern/MotoFix/MotoFix-backend/index.js) right after body parsers.
+- **Middleware:** [`middlewares/waf.js`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-backend/middlewares/waf.js)
+- **Registration:** Mounted in [`index.js`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-backend/index.js) right after body parsers.
 
 ---
 
@@ -234,7 +234,7 @@ If an unexpected error occurs within the WAF parsing logic, it logs a warning to
 **Answer:** `SameSite=Strict` prevents the browser from sending the cookie on any cross-site request. `SameSite=Lax` allows cookies on top-level navigation GET requests but blocks them on cross-site POST requests.
 
 #### **Q11: How does the React frontend handle CSRF tokens across reloads?**
-**Answer:** An Axios interceptor in [`api.js`](file:///Users/dipendra/mern/MotoFix/MotoFix-Frontend/src/api/api.js) automatically calls `GET /api/auth/csrf-token` on boot, caches the token in memory, and injects `x-csrf-token` into every POST/PUT/PATCH/DELETE request.
+**Answer:** An Axios interceptor in [`api.js`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-Frontend/src/api/api.js) automatically calls `GET /api/auth/csrf-token` on boot, caches the token in memory, and injects `x-csrf-token` into every POST/PUT/PATCH/DELETE request.
 
 #### **Q12: If a 403 CSRF error occurs on the frontend, how does MotoFix recover?**
 **Answer:** The response interceptor detects `403 CSRF error`, clears the cached in-memory token, and re-fetches a fresh CSRF token from the server automatically.
@@ -268,7 +268,7 @@ If an unexpected error occurs within the WAF parsing logic, it logs a warning to
 **Answer:** `401 Unauthorized` with body `{"success": false, "message": "Session context changed. Please log in again."}`.
 
 #### **Q21: How is a new fingerprint established?**
-**Answer:** Every time a user completes a successful login or OTP verification, [`captureFingerprint()`](file:///Users/dipendra/mern/MotoFix/MotoFix-backend/middlewares/fingerprintGuard.js) overwrites `user.sessionFingerprint` with the new environment's hash.
+**Answer:** Every time a user completes a successful login or OTP verification, [`captureFingerprint()`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-backend/middlewares/fingerprintGuard.js) overwrites `user.sessionFingerprint` with the new environment's hash.
 
 #### **Q22: Does fingerprinting add high performance overhead?**
 **Answer:** No. SHA-256 calculation of small header strings takes less than 0.05ms in Node.js standard `crypto` module.
@@ -347,7 +347,7 @@ If an unexpected error occurs within the WAF parsing logic, it logs a warning to
 **Answer:** Payment callbacks (eSewa/Khalti) originate from external gateway servers, and Gemini AI endpoints contain long, unstructured user text prompts that could trigger false positives.
 
 #### **Q44: Where is WAF mounted in Express middleware chain?**
-**Answer:** Mounted in [`index.js`](file:///Users/dipendra/mern/MotoFix/MotoFix-backend/index.js) right after body parsers (`express.json()`, `express.urlencoded()`) so it can inspect full parsed JSON body structures.
+**Answer:** Mounted in [`index.js`](file:///f:/Semester-6/Linux-Arya/motofix/MotoFix-backend/index.js) right after body parsers (`express.json()`, `express.urlencoded()`) so it can inspect full parsed JSON body structures.
 
 #### **Q45: How does MotoFix protect against NoSQL Injection specifically?**
 **Answer:** In addition to WAF, MotoFix runs a custom NoSQL sanitizer (`stripMongoOperators`) that recursively strips any object key starting with `$` (such as `{"$gt": ""}`) from `req.body`, `req.query`, and `req.params`.

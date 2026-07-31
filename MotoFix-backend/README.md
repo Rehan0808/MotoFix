@@ -16,7 +16,7 @@
 
 > A production-grade platform connecting motorcycle owners with certified service workshops — featuring AI-powered chat, dual-gateway payments, real-time messaging, and enterprise-level security architecture.
 
-[🚀 Live Demo](#) · [📖 API Docs](#api-documentation) · [🐛 Report Bug](https://github.com/dipen-dra/MotoFix-backend/issues) · [✨ Request Feature](https://github.com/dipen-dra/MotoFix-backend/issues)
+[🚀 Live Demo](#) · [📖 API Docs](#api-documentation) · [🐛 Report Bug](https://github.com/Rehan0808/MotoFix/issues) · [✨ Request Feature](https://github.com/Rehan0808/MotoFix/issues)
 
 </div>
 
@@ -1275,11 +1275,8 @@ Before you begin, ensure you have the following installed:
 ### Step 1: Clone the Repositories
 
 ```bash
-# Clone both repositories into a shared parent directory
-mkdir MotoFix && cd MotoFix
-
-git clone https://github.com/dipen-dra/MotoFix-backend.git
-git clone https://github.com/dipen-dra/MotoFix-Frontend.git
+# Clone the repository
+git clone https://github.com/Rehan0808/MotoFix.git
 ```
 
 ### Step 2: Backend Setup
@@ -1573,10 +1570,9 @@ This project is licensed under the **ISC License** — see the [LICENSE](LICENSE
 
 ## 👨‍💻 Author
 
-**Dipendra** — Full-Stack Developer
+**Rehan0808** — Full-Stack Developer
 
-- GitHub Backend: [@dipen-dra/MotoFix-backend](https://github.com/dipen-dra/MotoFix-backend)
-- GitHub Frontend: [@dipen-dra/MotoFix-Frontend](https://github.com/dipen-dra/MotoFix-Frontend)
+- GitHub Repository: [Rehan0808/MotoFix](https://github.com/Rehan0808/MotoFix)
 
 ---
 
@@ -1586,6 +1582,6 @@ This project is licensed under the **ISC License** — see the [LICENSE](LICENSE
 
 *MotoFix — Keeping your ride running smooth, one service at a time.*
 
-[![Stars](https://img.shields.io/github/stars/dipen-dra/MotoFix-backend?style=social)](https://github.com/dipen-dra/MotoFix-backend)
+[![Stars](https://img.shields.io/github/stars/Rehan0808/MotoFix?style=social)](https://github.com/Rehan0808/MotoFix)
 
 </div>
